@@ -731,19 +731,29 @@
 @media (min-width: 1100px) {
   .rl-table--full .rl-head,
   .rl-table--full .rl-row {
-    grid-template-columns: minmax(200px, 1.8fr) 114px 114px 104px 68px 72px 108px 108px 124px 48px !important;
+    grid-template-columns: minmax(200px, 1.8fr) 114px 114px 104px 68px 72px 112px 112px 128px 48px !important;
     column-gap: 10px !important;
     align-items: center !important;
   }
 
+  .rl-table--full .rl-head > span:nth-child(1),
+  .rl-table--full .rl-head > span:nth-child(2),
+  .rl-table--full .rl-row > div:nth-child(1),
+  .rl-table--full .rl-row > div:nth-child(2) {
+    justify-self: stretch !important;
+    text-align: left !important;
+  }
+
+  .rl-table--full .rl-head > span:nth-child(3),
   .rl-table--full .rl-head > span:nth-child(4),
   .rl-table--full .rl-head > span:nth-child(5),
   .rl-table--full .rl-head > span:nth-child(6),
+  .rl-table--full .rl-row > .col-cat,
   .rl-table--full .rl-row > .col-fast,
   .rl-table--full .rl-row > .col-tat,
   .rl-table--full .rl-row > .cell-lab-wrap {
-    justify-self: center;
-    text-align: center;
+    justify-self: center !important;
+    text-align: center !important;
   }
 
   .rl-table--full .rl-head > span:nth-child(7),
@@ -751,8 +761,29 @@
   .rl-table--full .rl-head > span:nth-child(9),
   .rl-table--full .rl-row > .cell-price,
   .rl-table--full .rl-row > .cell-margin-wrap {
-    justify-self: end;
-    text-align: right;
+    width: 100% !important;
+    justify-self: stretch !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap .cell-margin {
+    display: inline-flex !important;
+    justify-content: flex-end !important;
+    min-width: 110px !important;
+    text-align: right !important;
+  }
+
+  .rl-table--full .rl-head > span:nth-child(10),
+  .rl-table--full .rl-row > .cell-action {
+    justify-self: center !important;
   }
 }
 
@@ -764,7 +795,7 @@
 
   .rl-table--full .rl-head,
   .rl-table--full .rl-row {
-    grid-template-columns: minmax(180px, 1.6fr) 112px 102px 72px 102px 102px 118px 48px !important;
+    grid-template-columns: minmax(180px, 1.6fr) 112px 102px 72px 108px 108px 124px 48px !important;
     column-gap: 10px !important;
     align-items: center !important;
   }
@@ -774,8 +805,17 @@
   .rl-table--full .rl-head > span:nth-child(9),
   .rl-table--full .rl-row > .cell-price,
   .rl-table--full .rl-row > .cell-margin-wrap {
-    justify-self: end;
-    text-align: right;
+    width: 100% !important;
+    justify-self: stretch !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
   }
 }
 
