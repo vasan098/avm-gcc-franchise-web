@@ -837,6 +837,349 @@ div[id] {
   }
 }
 
+/* ==========================================================================
+   MOBILE & SMALL-DEVICE RESPONSIVE POLISH (<= 768px / <= 480px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  html,
+  body,
+  main {
+    overflow-x: clip;
+  }
+
+  /* 1. Single-row compact mobile navbar */
+  .ax-header .ax-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 0 !important;
+    min-height: 58px !important;
+  }
+
+  .ax-brand {
+    flex-shrink: 0;
+  }
+
+  .ax-brand img {
+    height: 30px !important;
+  }
+
+  .ax-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-left: auto !important;
+  }
+
+  .ax-country-select {
+    height: 36px !important;
+    padding: 0 24px 0 8px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+    max-width: 132px;
+  }
+
+  .ax-country-select select {
+    font-size: 12px !important;
+  }
+
+  .site-header .cart-btn.ax-cart {
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+  }
+
+  .ax-burger {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0;
+  }
+
+  /* 2. Hero market switcher badge stays on 1 clean line */
+  .ax-market-panel__head {
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .ax-market-panel__active {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding: 4px 10px !important;
+    flex-shrink: 0;
+  }
+
+  .ax-market-panel__title {
+    font-size: 10.5px !important;
+    line-height: 1.3;
+  }
+
+  /* 3. Fix giant blank vertical space inside Rate Card controls on mobile */
+  .rl-card-container {
+    padding: 12px !important;
+  }
+
+  .rl-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    height: auto !important;
+  }
+
+  .rl-controls__nav {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex: none !important;
+  }
+
+  .rl-nav-divider {
+    display: none !important;
+  }
+
+  .rl-lab-toggle {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    padding: 3px !important;
+    gap: 2px !important;
+  }
+
+  .rl-lab-toggle__btn {
+    padding: 7px 4px !important;
+    font-size: 11px !important;
+    text-align: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fr-view-toggle {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    height: 36px !important;
+  }
+
+  .rl-controls__tools {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .rl-controls__tools .rl-search {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .rl-controls__tools .filters-toggle-btn {
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .rl-controls__tools .rl-sort {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 104px !important;
+  }
+
+  .rl-controls__tools .rl-sort select {
+    width: 100% !important;
+    height: 36px !important;
+    font-size: 12px !important;
+    padding: 0 26px 0 10px !important;
+  }
+
+  .rl-count--inline {
+    font-size: 11.5px !important;
+    padding: 5px 9px !important;
+    margin-left: auto;
+  }
+
+  /* 4. Crisp mobile card layout for Rate Card rows */
+  .rl-table--full .rl-head {
+    display: none !important;
+  }
+
+  .rl-table--full .rl-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    background: #F8FAFC !important;
+  }
+
+  .rl-table--full .rl-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    align-items: center !important;
+  }
+
+  /* Row 1: Name (cols 1-2) + Lab badge (col 3) */
+  .rl-table--full .rl-row > .cell-name {
+    grid-column: 1 / 3 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    text-align: left !important;
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  .rl-table--full .rl-row > .cell-lab-wrap {
+    grid-column: 3 / 4 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    align-self: start !important;
+  }
+
+  .rl-table--full .rl-row > .cell-lab-wrap .mobile-label {
+    display: none !important;
+  }
+
+  /* Row 2: Code + Fasting + TAT badges inline */
+  .rl-table--full .rl-row > div:nth-child(2) {
+    grid-column: 1 / 3 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+  }
+
+  .rl-table--full .rl-row > .col-fast {
+    display: flex !important;
+    grid-column: 3 / 4 !important;
+    grid-row: 2 !important;
+    justify-self: end !important;
+  }
+
+  /* Row 3: 3-column B2B | B2C | PCCLM price boxes */
+  .rl-table--full .rl-row > .cell-price:not(.is-b2c) {
+    grid-column: 1 / 2 !important;
+    grid-row: 3 !important;
+  }
+
+  .rl-table--full .rl-row > .cell-price.is-b2c {
+    grid-column: 2 / 3 !important;
+    grid-row: 3 !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap {
+    grid-column: 3 / 4 !important;
+    grid-row: 3 !important;
+  }
+
+  .rl-table--full .rl-row > .cell-price,
+  .rl-table--full .rl-row > .cell-margin-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 8px 4px !important;
+    border-radius: 10px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap {
+    background: #ECFDF5 !important;
+    border-color: #A7F3D0 !important;
+  }
+
+  .rl-table--full .rl-row > .cell-margin-wrap .cell-margin {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    font-size: 12px !important;
+    color: #047857 !important;
+  }
+
+  .rl-table--full .rl-row .mobile-label {
+    display: block !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    color: #64748B !important;
+  }
+
+  /* Row 4: Full-width Add button */
+  .rl-table--full .rl-row > .cell-action {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+    width: 100% !important;
+    margin-top: 2px !important;
+  }
+
+  .rl-table--full .rl-row > .cell-action .add-btn {
+    width: 100% !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* 5. Full-width drawers & compact floating WhatsApp */
+  .cart-drawer {
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+
+  .wa-float {
+    width: 48px !important;
+    height: 48px !important;
+    right: 14px !important;
+    bottom: 14px !important;
+  }
+
+  .ax-footer__bottom {
+    padding-right: 0 !important;
+    padding-bottom: 52px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .ax-brand img {
+    height: 26px !important;
+  }
+  .ax-country-select {
+    max-width: 112px;
+    font-size: 11px !important;
+  }
+  .rl-lab-toggle__btn {
+    font-size: 10px !important;
+    padding: 6px 2px !important;
+  }
+  .rl-table--full .rl-row > .cell-price,
+  .rl-table--full .rl-row > .cell-margin-wrap,
+  .rl-table--full .rl-row > .cell-margin-wrap .cell-margin {
+    font-size: 11px !important;
+  }
+}
+
 .td-drawer__price-row--margin strong {
   color: #059669;
   font-size: 15px;
