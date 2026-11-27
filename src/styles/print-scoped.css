@@ -1,0 +1,178 @@
+/* Scoped print-profile stylesheet so it never leaks into main SPA pages */
+.print-page-root {
+  --p-navy: #171242;
+  --p-navy-2: #4338ca;
+  --p-amber: #f59e0b;
+  --p-ink: #141033;
+  --p-ink-soft: #433e68;
+  --p-ink-faint: #6e6a94;
+  --p-line: #dfdcf0;
+  --p-paper: #f4f3fa;
+  --p-profit: #059669;
+  --p-profit-bg: #dcfce7;
+  --p-zebra: #faf9fe;
+
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+  color: var(--p-ink);
+  background: var(--p-paper);
+  min-height: 100vh;
+  padding: 28px 16px 88px;
+}
+
+.print-page-root .sheet {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 0 44px 32px;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px -24px rgba(10, 46, 42, 0.35);
+  overflow: hidden;
+}
+
+.print-page-root .sheet::before {
+  content: '';
+  display: block;
+  height: 5px;
+  margin: 0 -44px;
+  background: linear-gradient(90deg, var(--p-navy) 0%, var(--p-navy-2) 55%, var(--p-amber) 100%);
+}
+
+.print-page-root .letterhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 26px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 2.5px solid var(--p-navy);
+}
+.print-page-root .letterhead__brand { display: flex; align-items: center; gap: 18px; }
+.print-page-root .letterhead__logo { height: 64px; max-width: 220px; width: auto; object-fit: contain; display: block; }
+.print-page-root .letterhead__logo-fallback {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--p-navy); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex: none;
+  box-shadow: 0 0 0 3px var(--p-profit-bg);
+}
+.print-page-root .letterhead__name { margin: 0; font-size: 19px; font-weight: 700; color: var(--p-navy); letter-spacing: -0.01em; }
+.print-page-root .letterhead__tag { margin: 5px 0 0; font-size: 11px; color: var(--p-ink-faint); }
+.print-page-root .letterhead__tag-line { display: flex; align-items: center; gap: 5px; }
+.print-page-root .letterhead__tag-line + .letterhead__tag-line { margin-top: 3px; }
+.print-page-root .letterhead__doc { text-align: right; }
+.print-page-root .letterhead__title { margin: 0; font-size: 16px; font-weight: 700; color: var(--p-navy); }
+.print-page-root .letterhead__meta { margin: 5px 0 0; font-size: 11px; color: var(--p-ink-faint); }
+.print-page-root .letterhead__meta b { color: var(--p-ink-soft); font-weight: 600; }
+
+.print-page-root table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border-bottom: 2px solid var(--p-navy);
+}
+.print-page-root colgroup .c-sr { width: 7%; }
+.print-page-root colgroup .c-name { width: 69%; }
+.print-page-root colgroup .c-price { width: 24%; }
+.print-page-root thead th {
+  text-align: left; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: #fff; background: var(--p-navy); padding: 10px 8px;
+}
+.print-page-root thead th:first-child { border-radius: 6px 0 0 0; }
+.print-page-root thead th:last-child { border-radius: 0 6px 0 0; }
+.print-page-root thead th.num { text-align: right; }
+.print-page-root tbody td { padding: 9px 8px; border-bottom: 1px solid var(--p-line); font-size: 12.5px; vertical-align: top; }
+.print-page-root tbody tr:nth-child(even) { background: var(--p-zebra); }
+.print-page-root tbody tr { break-inside: avoid; }
+.print-page-root .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.print-page-root tbody .num { font-weight: 600; color: var(--p-navy); }
+
+.print-page-root .total-card {
+  margin-top: 20px; padding: 14px 18px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--p-navy), var(--p-navy-2));
+  break-inside: avoid;
+}
+.print-page-root .total-card__line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.print-page-root .total-card__line + .total-card__line { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.print-page-root .total-card__line span {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: rgba(255, 255, 255, 0.65);
+}
+.print-page-root .total-card__line b { font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.print-page-root .total-card__line--highlight b { color: #ffc876; font-size: 23px; }
+
+.print-page-root .fasting-note {
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 0; padding: 10px 14px; border-radius: 8px;
+  background: #f7efdc; border: 1px solid #f0cc98;
+}
+.print-page-root .fasting-note__icon {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--p-amber); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.print-page-root .fasting-note__text { color: #7a4b12; font-size: 12.5px; font-weight: 700; }
+
+.print-page-root .empty { text-align: center; padding: 60px 20px; color: var(--p-ink-soft); }
+.print-page-root .empty h2 { font-size: 17px; color: var(--p-navy); margin: 0 0 6px; }
+.print-page-root .empty p { font-size: 13px; margin: 0; }
+
+.print-page-root .foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--p-line); }
+.print-page-root .foot p { margin: 0; font-size: 10px; color: var(--p-ink-faint); line-height: 1.5; }
+.print-page-root .foot p + p { margin-top: 5px; }
+.print-page-root .foot__brand { font-weight: 600; color: var(--p-ink-soft) !important; }
+
+.print-page-root .toolbar {
+  position: sticky; bottom: 12px; left: 0; right: 0; max-width: 860px; margin: 18px auto 0;
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  background: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 10px 30px -18px rgba(10, 46, 42, 0.35);
+}
+.print-page-root .toolbar__note { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--p-ink-soft); }
+.print-page-root .toolbar button {
+  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink-soft);
+}
+.print-page-root .toolbar button.primary { background: var(--p-navy); border-color: var(--p-navy); color: #fff; }
+
+.print-page-root .branding-overlay {
+  position: fixed; inset: 0; background: rgba(10, 46, 42, 0.45); backdrop-filter: blur(2px); z-index: 200;
+}
+.print-page-root .branding-modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(440px, 92vw); max-height: 88vh; overflow-y: auto;
+  background: #fff; border-radius: 12px; box-shadow: 0 30px 70px -20px rgba(10, 46, 42, 0.5);
+  z-index: 201; padding: 22px 24px;
+}
+.print-page-root .branding-modal__head h3 { margin: 0 0 4px; font-size: 17px; color: var(--p-navy); }
+.print-page-root .branding-modal__head p { margin: 0 0 18px; font-size: 12.5px; color: var(--p-ink-faint); line-height: 1.5; }
+.print-page-root .branding-field { display: block; margin-bottom: 14px; }
+.print-page-root .branding-field span { display: block; font-size: 11.5px; font-weight: 600; color: var(--p-ink-soft); margin-bottom: 5px; }
+.print-page-root .branding-field input[type='text'],
+.print-page-root .branding-field textarea {
+  width: 100%; font-family: inherit; font-size: 13.5px; color: var(--p-ink); padding: 9px 11px;
+  border: 1.5px solid var(--p-line); border-radius: 7px; resize: vertical;
+}
+.print-page-root .branding-logo-row { display: flex; align-items: center; gap: 12px; }
+.print-page-root .branding-logo-preview {
+  width: 56px; height: 56px; border-radius: 10px; border: 1.5px dashed var(--p-line); flex: none;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--p-ink-faint); text-align: center;
+}
+.print-page-root .branding-logo-clear {
+  display: block; margin-top: 6px; background: none; border: none; padding: 0;
+  font-size: 11.5px; color: var(--p-ink-faint); text-decoration: underline; cursor: pointer;
+}
+.print-page-root .branding-modal__actions { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 10px; flex-wrap: wrap; }
+.print-page-root .branding-modal__actions-right { display: flex; gap: 8px; }
+.print-page-root .branding-btn-text { background: none; border: none; padding: 0; font-size: 12.5px; color: var(--p-ink-faint); text-decoration: underline; cursor: pointer; }
+.print-page-root .branding-modal__actions button:not(.branding-btn-text) {
+  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink-soft);
+}
+.print-page-root .branding-modal__actions button.primary { background: var(--p-navy); border-color: var(--p-navy); color: #fff; }
+
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  .print-page-root { background: #fff; padding: 0; }
+  .print-page-root .sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+  .print-page-root .sheet::before { margin: 0; }
+  .print-page-root .no-print { display: none !important; }
+  .print-page-root thead { display: table-header-group; }
+  .print-page-root tr { break-inside: avoid; }
+}

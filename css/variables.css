@@ -1,0 +1,109 @@
+/* AVMLabs GCC — Royal Gulf Jewel Design Tokens (Vibrant, Colorful, Distinct from BBC-main) */
+
+:root {
+  /* ---- Core Rich Palette: Royal Sapphire, Amethyst, Sunset Gold, Coral & Emerald ---- */
+  --navy: #171242;
+  --navy-2: #241B69;
+  --navy-soft: #43388F;
+  --paper: #F4F3FA;
+  --paper-2: #EAE7F6;
+  --card: #FFFFFF;
+
+  --cobalt: #4338CA;
+  --cobalt-dark: #312E81;
+  --cobalt-bg: #EEF2FF;
+  --crimson: #E11D48;
+  --crimson-dark: #BE123C;
+  --crimson-bg: #FFF1F2;
+
+  /* Mapped legacy component tokens for rich, vibrant consistency */
+  --amber: #F59E0B;
+  --amber-dark: #D97706;
+  --amber-bg: #FEF3C7;
+  --teal: #0D9488;
+  --teal-dark: #0F766E;
+  --teal-bg: #CCFBF1;
+  --emerald: #059669;
+  --emerald-dark: #047857;
+  --emerald-bg: #D1FAE5;
+  --cyan: #06B6D4;
+  --cyan-dark: #0891B2;
+
+  --ink: #141033;
+  --ink-soft: #433E68;
+  --ink-faint: #6E6A94;
+  --line: #DFDCF0;
+  --line-dark: #C3BDE0;
+  --profit: #059669;
+  --profit-bg: #DCFCE7;
+  --mono-chip: #EEEBFA;
+  --violet: #7C3AED;
+  --violet-dark: #5B21B6;
+  --violet-bg: #F3E8FF;
+
+  /* ---- Spacing scale — 4px grid ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ---- Type scale ---- */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 21px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+  --text-4xl: clamp(26px, 3vw, 36px);
+  --text-5xl: clamp(32px, 4.4vw, 52px);
+
+  /* ---- Radius scale ---- */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-full: 999px;
+
+  /* ---- Vibrant Luminous Shadows ---- */
+  --shadow-xs: 0 2px 6px rgba(23, 18, 66, 0.08);
+  --shadow-sm: 0 8px 22px -8px rgba(36, 27, 105, 0.14);
+  --shadow: 0 18px 42px -16px rgba(36, 27, 105, 0.22);
+  --shadow-lg: 0 28px 60px -18px rgba(23, 18, 66, 0.32);
+  --shadow-amber: 0 14px 28px -10px rgba(245, 158, 11, 0.45);
+  --shadow-navy: 0 14px 28px -10px rgba(36, 27, 105, 0.40);
+  --shadow-teal: 0 14px 28px -10px rgba(13, 148, 136, 0.38);
+
+  /* ---- Glassmorphism tokens ---- */
+  --glass-light-bg: rgba(255, 255, 255, 0.88);
+  --glass-light-border: rgba(255, 255, 255, 0.9);
+  --glass-dark-bg: rgba(255, 255, 255, 0.10);
+  --glass-dark-border: rgba(255, 255, 255, 0.22);
+  --glass-blur: 16px;
+  --glass-blur-sm: 10px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --transition-fast: .15s var(--ease);
+  --transition: .25s var(--ease);
+  --transition-slow: .4s var(--ease);
+
+  /* ---- Type families ---- */
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}

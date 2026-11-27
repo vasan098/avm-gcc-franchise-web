@@ -1,0 +1,5 @@
+[
+  {
+    "_note": "Static packages data removed. All packages and profiles are dynamically fetched and parsed from 'CRL-TEST-MENU.xlsx' via SheetJS."
+  }
+]

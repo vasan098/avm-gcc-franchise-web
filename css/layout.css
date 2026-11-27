@@ -1,0 +1,2775 @@
+/* AVMLabs layout — page chrome, section shells, grids, structural positioning */
+/* Depends on: variables.css (custom properties) */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* The page used to sit in a 1180px column, which on a 1600px screen left the rate list 1124px
+   wide and squeezed nine columns into it while 400px of the screen stood empty. The container is
+   full width now; the blocks that need a reading measure (hero copy, section intros, the footer
+   blurb) cap themselves in ch, so only the grids and the table take the extra room. */
+.wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+/* ---------- Header — glass nav ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  /* Was 0.72 alpha with a blur behind it. A blur softens what is behind the bar but does not
+     hide it, so scrolled content - the stats strip above all, with its big coloured figures -
+     read straight through the nav. Near-opaque now; the blur stays for the slight depth it
+     gives at the edges. */
+  background: rgba(244, 245, 239, 0.97);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(10,46,42, 0.07);
+}
+
+.nav {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 12px var(--space-6);
+  /* A fixed height rather than padding alone, so the bar is the same depth on every page and
+     the sticky offsets below it can be trusted. */
+  min-height: 85px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.nav__links {
+  display: flex;
+  gap: clamp(12px, 1.35vw, 22px);
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav__links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav__links a {
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  padding: var(--space-2) 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav__links a:hover {
+  color: var(--navy);
+  border-bottom-color: var(--amber);
+}
+
+/* The current page's own nav link — same amber underline hover already
+   gives any link, but permanent rather than needing the cursor sitting
+   on it, so there's always a "you are here" marker. Set per-page in
+   each page's own nav markup (aria-current="page", not just a class —
+   also tells assistive tech which link is the current one). */
+.nav__links a[aria-current="page"] {
+  color: var(--navy);
+  border-bottom-color: var(--amber);
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* Header Register Button */
+.nav-register-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background: linear-gradient(135deg, #E86E39 0%, #D35D2B 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 9999px !important;
+  padding: 8px 18px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  text-decoration: none !important;
+  box-shadow: 0 2px 10px rgba(232, 110, 57, 0.32) !important;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+  cursor: pointer !important;
+}
+
+.nav-register-btn:hover {
+  background: linear-gradient(135deg, #F07E4A 0%, #D35D2B 100%) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(232, 110, 57, 0.45) !important;
+}
+
+.nav-register-btn:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+
+/* ---------- Mobile nav toggle (hamburger) ----------
+   Pure-CSS checkbox hack — no JS dependency, since the header markup is
+   shared by static admin/login pages that don't load js/app.js. Hidden
+   entirely above the breakpoint where .nav__links fits inline; see
+   responsive.css for the collapsed/expanded dropdown behavior. */
+.nav-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-dark);
+  background: #fff;
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-toggle-btn span {
+  position: relative;
+  width: 16px;
+  height: 2px;
+  background: var(--navy);
+  border-radius: 2px;
+  transition: background var(--transition-fast);
+}
+
+.nav-toggle-btn span::before,
+.nav-toggle-btn span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: 2px;
+  background: var(--navy);
+  border-radius: 2px;
+  transition: transform var(--transition-fast), top var(--transition-fast), opacity var(--transition-fast);
+}
+
+.nav-toggle-btn span::before {
+  top: -5px;
+}
+
+.nav-toggle-btn span::after {
+  top: 5px;
+}
+
+.nav-toggle:checked~.nav-toggle-btn span {
+  background: transparent;
+}
+
+.nav-toggle:checked~.nav-toggle-btn span::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.nav-toggle:checked~.nav-toggle-btn span::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(180deg, #0A2E2A, #124540);
+  color: #EFF3F6;
+  padding: var(--space-7) 0 var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Rate list hero layout - compact spacing without excessive top/bottom gaps */
+.hero--ratelist {
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 20px 0 16px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 961px) {
+  .hero--ratelist .hero__grid {
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+
+  .hero--ratelist .hero__content {
+    max-width: 100%;
+  }
+
+  .hero--ratelist .hero__brand {
+    font-size: clamp(2.4rem, 4vw, 4rem);
+    letter-spacing: normal;
+    line-height: none;
+    text-transform: none;
+    font-weight: 900;
+  }
+
+  .hero--ratelist .hero h1.hero__headline--services,
+  .hero--ratelist .hero__headline--services {
+    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    padding-bottom: 0.5rem;
+  }
+
+  .hero--ratelist .hero__accred-badge {
+    padding: 0.5rem 1.15rem;
+    font-size: 0.88rem;
+  }
+
+  .hero--ratelist .hero__sub--lead {
+    font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+    color: #d2e0eb;
+    letter-spacing: 0.04em;
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+
+  .hero--ratelist .hero__ctas {
+    gap: 16px;
+  }
+
+  .hero--ratelist .hero__ctas .btn {
+    padding: 13px 26px;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+}
+
+/* Franchise hero specifically takes full viewport height */
+.hero--franchise {
+  min-height: calc(100vh - 85px);
+  min-height: calc(100dvh - 85px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: clamp(24px, 4vh, 48px) 0;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: 520px;
+  height: 520px;
+  right: -160px;
+  top: -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(184,137,47, 0.35), rgba(184,137,47, 0) 70%);
+  filter: blur(10px);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(70% 70% at 30% 20%, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.85fr;
+  gap: var(--space-10);
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: var(--text-5xl);
+  margin: var(--space-5) 0 var(--space-6);
+  color: #fff;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  /* Grid items default to `min-width:auto`, which means the item won't
+     shrink below its content's own minimum intrinsic width — so a single
+     wide-content descendant (e.g. an overflow-x:auto scroll strip that
+     miscalculates, or just a long unbreakable string) can silently stretch
+     this whole grid column past the viewport and drag every sibling in it
+     (headline, CTAs) along, well past `.hero`'s own edge-to-edge overflow
+     clip. Overriding it to 0 is what actually lets `.hero__specialties`
+     scroll internally instead of inflating this column's width.
+     The z-index bump keeps the copy above .hero__image-wrap below, which
+     is also absolutely positioned inside .hero. */
+  min-width: 0;
+}
+
+/* SARC hero has no second grid column (no image/slip/chart) — rather than
+   cap the text at a narrow reading width and leave the rest of the row
+   empty, this modifier drops the 720px cap so the headline/paragraph run
+   left-to-right across the full hero instead. Scoped to this modifier
+   (not the bare .hero__content rule above) so it doesn't touch the
+   homepage/franchise heroes, which *do* have a second column and need to
+   stay capped against it. */
+.hero__content--wide {
+  max-width: none;
+}
+
+/* Franchise page's hero image — bleeds to the right edge of the viewport
+   and fills the hero's full height (an absolutely-positioned layer inside
+   .hero, not a grid column), rather than sitting in a separate rounded
+   card. Its left edge fades into the hero's own navy backdrop via
+   mask-image, so text and photo blend into one scene instead of reading
+   as two stacked boxes. */
+.hero__image-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  width: min(48%, 760px);
+  pointer-events: none;
+}
+
+.hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 20%, #000 45%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 20%, #000 45%);
+}
+
+.hero__brand-wrap {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.hero__brand {
+  display: inline-block;
+  font-family: var(--font-display, var(--font-body));
+  font-size: clamp(1.65rem, 2.5vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-weight: 800;
+  position: relative;
+  color: #fff;
+}
+
+.hero__headline {
+  margin: 0;
+  font-size: clamp(2.1rem, 3vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  position: relative;
+  display: block;
+  padding-bottom: 0.75rem;
+  background: linear-gradient(135deg, #fff 0%, #dfeaf3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero__headline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 15%;
+  bottom: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 180, 71, 0.95), rgba(255, 180, 71, 0.25));
+}
+
+/* Homepage hero only: the NABL accreditation badge sits right under this
+   headline now, so the gold underline is dropped there to avoid two
+   amber accents stacked on top of each other. SARC.html/crl.html keep
+   the underline since they have no badge beneath it. */
+.hero__headline--no-rule::after {
+  content: none;
+}
+
+/* .hero__headline is used on 3 pages' actual <h1> (SARC/crl/index), which
+   means it collides with the generic ".hero h1" fallback above — that
+   selector's extra element (.hero h1) out-specifies the single-class
+   .hero__headline, so its font-size/margin would otherwise win and add
+   unwanted space above/below the gradient headline. Re-asserting them
+   here at a higher specificity than both keeps .hero__headline's own
+   values in charge whenever the two combine on the same element. */
+.hero h1.hero__headline {
+  margin: 0;
+  font-size: clamp(2.1rem, 3vw, 3.5rem);
+}
+
+.hero h1.hero__headline--services,
+.hero__headline--services {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-family: var(--font-display);
+  padding-bottom: 0.5rem;
+  background: linear-gradient(135deg, #FFF3DE 0%, #FFBF69 45%, #FFA01A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #FFB84D;
+}
+
+.hero__sarc-bracket {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #FFE082 0%, #FF9800 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #FFA726;
+}
+
+.hero__sub {
+  font-size: var(--text-md);
+  color: #C4D2DC;
+  max-width: 46ch;
+  margin-bottom: var(--space-4);
+}
+
+/* SARC hero's paragraph specifically — the 46ch cap above is what every
+   other hero's .hero__sub wants (short paragraph, narrower column), but
+   this page's hero has no second column competing for width, so the
+   same cap left this one sentence wrapping across 4 short lines instead
+   of 2 wide ones. Scoped to this modifier so it doesn't touch .hero__sub
+   anywhere else. */
+.hero__sub--wide {
+  max-width: 90ch;
+}
+
+.hero__sub--lead {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: 1.02rem;
+  color: #e4edf3;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  font-family: var(--font-body);
+}
+
+/* Same gold gradient as .hero__headline::after (the homepage hero's
+   underline), as a standalone bar for pages that don't have a headline
+   to attach the pseudo-element to. */
+.hero__gold-rule {
+  width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 180, 71, 0.95), rgba(255, 180, 71, 0.25));
+  margin: calc(var(--space-4) * -1) 0 var(--space-4);
+}
+
+.hero__focus-title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #dfeaf3;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Accreditation status pill — sits between the headline and the "Truth.
+   Trust. Transparency" line as a trust cue. Amber outline on a faint
+   amber tint (not solid, unlike .btn--amber) so it reads as a status
+   badge rather than a call to action. */
+.hero__accred-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.hero__accred-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.95rem;
+  margin: 0;
+  border: 1.5px solid var(--amber);
+  border-radius: var(--radius-full);
+  background: rgba(184,137,47, 0.12);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: .04em;
+}
+
+.hero__accred-badge strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.hero__accred-badge span {
+  color: var(--amber);
+}
+
+.hero__ctas {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+/* ================= HERO DETAILS ONE ROW BOX ================= */
+.hero__details-wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+}
+
+.hero__details-card {
+  width: 100%;
+  max-width: 670px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 2px solid var(--amber, #F59E0B);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__details-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.hero__details-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hero__details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-wrap: wrap;
+}
+
+.hero__details-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.hero__details-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 8px #10B981;
+  animation: heroDotPulse 2s infinite ease-in-out;
+}
+
+@keyframes heroDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.hero__details-title {
+  font-family: var(--font-display, var(--font-body));
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+
+.hero__details-total-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero__details-total-badge .total-lbl {
+  color: #F59E0B;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+}
+
+.hero__details-total-badge strong {
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+/* ================= ALL 3 LAB TIERS STACK ================= */
+.hero__lab-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.hero__lab-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__lab-tier::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 999px;
+  opacity: 0.85;
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+
+.hero__lab-tier--lpl::before {
+  background: #14B8A6;
+}
+
+.hero__lab-tier--crl::before {
+  background: #F59E0B;
+}
+
+.hero__lab-tier--lct::before {
+  background: #A855F7;
+}
+
+.hero__lab-tier:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateX(4px);
+}
+
+.hero__lab-tier:hover::before {
+  width: 5px;
+  opacity: 1;
+}
+
+.hero__lab-tier--lpl:hover {
+  box-shadow: 0 4px 18px rgba(20, 184, 166, 0.2);
+  border-color: rgba(20, 184, 166, 0.35);
+}
+
+.hero__lab-tier--crl:hover {
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.hero__lab-tier--lct:hover {
+  box-shadow: 0 4px 18px rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.hero__lab-tier-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hero__lab-tier-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hero__lab-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  width: 56px;
+  text-align: center;
+}
+
+.hero__lab-tag--lpl {
+  background: rgba(20, 184, 166, 0.18);
+  color: #2DD4BF;
+  border: 1px solid rgba(20, 184, 166, 0.4);
+}
+
+.hero__lab-tag--crl {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.hero__lab-tag--lct {
+  background: rgba(168, 85, 247, 0.18);
+  color: #C084FC;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.hero__lab-star {
+  color: #FFB84D;
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+.hero__lab-name {
+  font-family: var(--font-display, var(--font-body));
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.hero__badge-soon {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hero__lab-desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.35;
+  margin: 0;
+  white-space: normal;
+}
+
+.hero__lab-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.32);
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hero__lab-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 42px;
+}
+
+.hero__lab-stat-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.hero__lab-stat-icon--cyan {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2DD4BF;
+}
+
+.hero__lab-stat-icon--amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #F59E0B;
+}
+
+.hero__lab-stat-icon--purple {
+  background: rgba(168, 85, 247, 0.18);
+  color: #C084FC;
+}
+
+.hero__lab-stat-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hero__lab-stat .stat-val {
+  font-family: var(--font-display, var(--font-body));
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+
+.hero__lab-stat .stat-val--formula {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.hero__lab-stat .stat-lbl {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.hero__lab-arrow {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.2s ease, color 0.2s ease;
+  margin-left: 2px;
+}
+
+.hero__lab-tier:hover .hero__lab-arrow {
+  color: #F59E0B;
+  transform: translateX(3px);
+}
+
+.hero__details-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero__details-foot-note {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #F8FAFC;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  letter-spacing: 0.01em;
+}
+
+.hero__details-foot-note .pc-crl-inline-star,
+.hero__details-foot-note strong {
+  color: #FBBF24 !important;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.hero__details-foot-link {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--amber, #F59E0B);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: gap 0.18s ease, color 0.18s ease;
+  margin-left: auto;
+}
+
+.hero__details-foot-link:hover {
+  color: #FCD34D;
+  gap: 6px;
+}
+
+.hero__specialties {
+  max-width: 760px;
+  gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.hero__specialties>span {
+  font-size: 0.74rem;
+  padding: 0.48rem 0.82rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  letter-spacing: 0.01em;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+section {
+  padding: var(--space-20) 0;
+}
+
+.section-head {
+  max-width: 640px;
+  margin-bottom: var(--space-6);
+}
+
+/* The rate list's own intro is one sentence and the section under it is full width, so the
+   640px cap only broke it across two lines for no reason. */
+.ratelist .section-head {
+  max-width: none;
+}
+
+.ratelist .section-head p {
+  max-width: none;
+}
+
+.section-head h2 {
+  font-size: var(--text-4xl);
+  margin: var(--space-3) 0 var(--space-3);
+  color: var(--navy);
+}
+
+.section-head p {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+/* CRL "About" body copy (pages/crl.html) — sits below a .section-head
+   heading but isn't capped to its 640px reading width. This is longer,
+   denser body text meant to use the section's full measure rather than
+   read as a short intro blurb, so it gets its own wider, larger-type
+   treatment instead of inheriting .section-head p. */
+.crl-about {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width:1000px) {
+  .crl-about {
+    grid-template-columns: 1fr;
+  }
+}
+
+.crl-about p {
+  font-size: var(--text-md);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.ratelist {
+  background: var(--paper-2);
+  padding-bottom: var(--space-10);
+}
+
+section[id],
+#ratelist {
+  scroll-margin-top: calc(var(--sticky-header-h, 72px) + 24px);
+}
+
+/* Individual Tests/Panels toggle + the search/filter/sort bar stick
+   together as one unit while scrolling (see index.html/franchise.html —
+   .fr-view-toggle and .rl-controls sit inside this wrapper) — sticky
+   lives on the wrapper itself rather than on each piece separately with
+   two hand-tuned top offsets that would drift apart if either one's own
+   height ever changed.
+   Needs its own opaque background: .fr-view-toggle is an inline-flex
+   pill that's only as wide as its own two buttons, and it also has a
+   margin-bottom gap before .rl-controls — without a background here,
+   both that empty space beside the toggle and the gap below it are
+   transparent, so rows scrolled underneath show through the pinned bar
+   instead of being covered by it. Matches .ratelist's own background so
+   the pinned bar blends into the section instead of reading as a
+   separate strip. */
+/* Sticks directly under the header. The offset is the header's measured height - see
+   js/modules/sticky-offsets.js - rather than a number typed in here that goes stale the moment
+   the bar's padding or type size changes. The fallback keeps it sane before the script runs. */
+/* Inside .rl-shell this no longer pins itself - the panel it sits in does that - but it keeps
+   its own background so the rate list reads as one surface against the page behind it. */
+.fr-sticky-controls {
+  flex: 0 0 auto;
+  background: var(--paper-2);
+  padding: var(--space-2) 0;
+}
+
+/* Only inside the pinned bar - see the note above. The margin would otherwise be visible as a
+   band between the search card and the table head for as long as the list is scrolled. */
+.rl-card-container {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  box-shadow: 0 6px 18px -12px rgba(10,46,42, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-2);
+}
+
+.fr-sticky-controls .rl-controls {
+  margin-bottom: 0;
+}
+
+.rl-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+.rl-controls__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.rl-controls__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.rl-controls__tools .rl-search {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 140px;
+  max-width: none;
+  height: 38px;
+}
+
+.rl-right {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rl-search__clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.rl-search__clear[hidden] {
+  display: none !important;
+}
+
+.rl-search__clear:hover {
+  background: var(--line-dark);
+  color: var(--ink);
+}
+
+.rl-btn-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  display: inline-block;
+}
+
+.rl-nav-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.rl-toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Filters Toggle Button */
+.filters-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  background: #EEF7F4;
+  color: #0F7A6C;
+  border: 1.5px solid #B5DDD3;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.filters-toggle-btn:hover {
+  background: #D5EEE8;
+  border-color: #93C5FD;
+  color: #174E8C;
+}
+
+.filters-toggle-btn.active,
+.filters-toggle-btn[aria-expanded="true"] {
+  background: #0F7A6C;
+  border-color: #0F7A6C;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(15,122,108, 0.3);
+}
+
+.filters-toggle-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.filters-toggle-btn__count {
+  display: none !important;
+}
+
+/* Export Excel Button */
+.rl-export-btn {
+  display: none !important;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid #107C41;
+  background: #fff;
+  color: #107C41;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.rl-export-btn .excel-icon {
+  width: 16px;
+  height: 16px;
+  stroke: #107C41;
+  flex-shrink: 0;
+}
+
+.rl-export-btn:hover {
+  background: #F0FDF4;
+  border-color: #0E6835;
+  color: #0E6835;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(16, 124, 65, 0.16);
+}
+
+/* Whitish locked state for View-Only mode */
+.rl-export-btn:disabled,
+.rl-export-btn.btn--locked {
+  background: #F8FAFC !important;
+  border: 1.5px solid #E2E8F0 !important;
+  color: #94A3B8 !important;
+  cursor: not-allowed !important;
+  opacity: 0.85 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.rl-export-btn:disabled .excel-icon,
+.rl-export-btn.btn--locked .excel-icon,
+.rl-export-btn:disabled .lock-icon,
+.rl-export-btn.btn--locked .lock-icon {
+  stroke: #94A3B8 !important;
+}
+
+.rl-export-btn:disabled:hover,
+.rl-export-btn.btn--locked:hover {
+  background: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+  color: #94A3B8 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Filters Drawer */
+.filters-drawer {
+  width: min(460px, 94vw);
+}
+
+.filters-drawer__body {
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.filters-drawer__body .filter-group {
+  padding-bottom: var(--space-4);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.filters-drawer__body .filter-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.filters-drawer__foot {
+  padding: var(--space-4) var(--space-6);
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+.filters-drawer__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.filters-drawer__actions .btn {
+  flex: 1;
+  text-align: center;
+  justify-content: center;
+  height: 42px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Quick Filter Dropdowns for Tests */
+.rl-quick-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.rl-quick-filters.is-hidden {
+  display: none !important;
+}
+
+.rl-filter-select-wrap {
+  position: relative;
+}
+
+.rl-filter-select-wrap select {
+  height: 42px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--navy);
+  background: #fff;
+  border: 1.5px solid var(--line-dark);
+  border-radius: var(--radius-full);
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.rl-filter-select-wrap .custom-dropdown__btn {
+  min-width: 145px;
+}
+
+/* Active Filter Badges Strip */
+.rl-active-filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 2px;
+}
+
+.rl-active-filters__label {
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+}
+
+.rl-active-filters__list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rl-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid var(--line-dark);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  box-shadow: 0 1px 3px rgba(10,46,42, 0.05);
+}
+
+.rl-filter-chip__remove {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #71828D;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color var(--transition-fast);
+}
+
+.rl-filter-chip__remove:hover {
+  color: #C9312B;
+}
+
+.rl-active-filters__clear {
+  border: none;
+  background: none;
+  color: var(--teal);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rl-active-filters__clear:hover {
+  color: var(--navy);
+}
+
+.rl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filters-panel {
+  background: var(--paper-2);
+  border: 1.5px solid var(--line-dark);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filters-panel[hidden] {
+  display: none !important;
+}
+
+.filters-panel .filter-group {
+  padding-bottom: 12px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.filters-panel .filter-group:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.filter-group__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 8px 0;
+}
+
+.rl-count {
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+/* Inside the pinned bar now, so its margins are gone and the actions are pushed to the end by
+   the count and the PCCLM note rather than by space-between across an empty middle. */
+.rl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  min-height: 42px;
+}
+
+.rl-toolbar__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.pc-crl-inline-tag,
+.pc-note .pc-crl-inline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFFBEB !important;
+  border: 1.5px solid #F59E0B !important;
+  border-radius: var(--radius-full);
+  padding: 4px 14px;
+  font-size: 13.5px;
+  color: #78350F !important;
+  font-weight: 600;
+  vertical-align: middle;
+  line-height: 1.35;
+  box-shadow: 0 1px 3px rgba(217, 119, 6, 0.12);
+  transition: all var(--transition-fast);
+}
+
+.pc-crl-inline-tag:hover,
+.pc-note .pc-crl-inline-tag:hover {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+}
+
+.pc-crl-inline-tag strong,
+.pc-crl-inline-tag b,
+.pc-crl-inline-tag .pc-crl-inline-label,
+.pc-note .pc-crl-inline-tag strong,
+.pc-note .pc-crl-inline-tag b,
+.pc-note .pc-crl-inline-tag .pc-crl-inline-label {
+  color: #B45309 !important;
+  font-weight: 800;
+}
+
+.pc-crl-inline-star,
+.pc-crl-inline-tag .pc-crl-inline-star,
+.pc-note .pc-crl-inline-tag .pc-crl-inline-star {
+  color: #D97706 !important;
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.rl-count {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rl-toolbar__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.rl-toolbar__actions .rl-count {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  margin: 0;
+  font-weight: 500;
+}
+
+.rl-toolbar__actions .rl-count strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.rl-toolbar__actions .custom-dropdown__btn {
+  height: 34px;
+  min-width: 105px;
+  font-size: 12.5px;
+  padding: 0 12px;
+}
+
+/* Was a full-width tinted callout of its own between the bar and the table, which is the band
+   that kept sliding half-under the pinned bar. One line on the toolbar instead. */
+.pc-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  color: #1E3A8A;
+}
+
+.pc-note strong {
+  color: #0B6457;
+  font-weight: 700;
+}
+
+.pc-note__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #12907F;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.pc-note__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pc-note__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.pc-note__abbr {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.pc-note__abbr-label {
+  font-size: 14.5px;
+  font-weight: 850;
+  color: #0B6457;
+  letter-spacing: -0.01em;
+}
+
+.pc-note__abbr-text {
+  font-size: 13.5px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.pc-note__abbr-text strong {
+  color: #0B6457;
+  font-weight: 750;
+  font-size: 14px;
+}
+
+.pc-note__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: #0B6457;
+  background: #EEF7F4;
+  border: 1px solid #B5DDD3;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  text-decoration: none;
+  line-height: 1.3;
+  box-shadow: 0 1px 2px rgba(18,144,127, 0.08);
+  transition: all var(--transition-fast);
+}
+
+.pc-note__link:hover {
+  background: #12907F;
+  border-color: #12907F;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(18,144,127, 0.22);
+  text-decoration: none;
+}
+
+.pc-note__desc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.35;
+  margin-top: 3px;
+}
+
+.pc-note__subtitle {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.pc-note__bullet {
+  color: #94A3B8;
+  font-size: 11px;
+}
+
+/* The panel opens inside the bar, so it needs the bar's own top rule rather than the margin it
+   used to get from standing on its own. */
+.fr-sticky-controls .filters-panel {
+  margin-top: var(--space-3);
+}
+
+.rl-shell>.fr-sticky-controls {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Tier 1 Primary Lab Menu & Category Bar (Menu first, then category/profiles) */
+.rl-primary-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.rl-nav-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  margin-left: 4px;
+}
+
+.rl-lab-toggle__btn.active .rl-nav-pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.fr-view-toggle__pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.08);
+  margin-left: 6px;
+  line-height: 1.2;
+}
+
+.fr-view-toggle__btn.active .fr-view-toggle__pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.fr-view-toggle__pill--crl {
+  background: rgba(184, 93, 25, 0.15);
+  color: #B85D19;
+  font-weight: 800;
+  border: 1px solid rgba(184, 93, 25, 0.25);
+}
+
+.fr-view-toggle__btn--speciality.active {
+  background: #B85D19;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(184, 93, 25, 0.35);
+}
+
+.fr-view-toggle__btn--speciality.active .fr-view-toggle__pill--crl {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Quick Lab Filter in toolbar (All / LPL / CRL) */
+.rl-lab-toggle {
+  height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  background: var(--paper-2);
+  border: 1.5px solid var(--line-dark);
+  border-radius: var(--radius-full);
+  padding: 3px;
+  gap: 3px;
+  flex: none;
+}
+
+.rl-lab-toggle__btn {
+  height: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 0 13px;
+  min-width: 48px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.rl-lab-toggle__btn:hover {
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.rl-lab-toggle__btn.active {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(10,46,42, 0.25);
+}
+
+.rl-lab-toggle__btn--lpl.active {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(15,122,108, 0.3);
+}
+
+.rl-lab-toggle__btn--crl.active {
+  background: var(--violet);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(92, 29, 130, 0.3);
+}
+
+.rl-lab-toggle__btn--lct.active {
+  background: #C2410C;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(194, 65, 12, 0.35);
+}
+
+.rl-lab-toggle__btn--speciality.active {
+  background: var(--amber-dark);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(180, 112, 31, 0.3);
+}
+
+.rl-lab-toggle__count {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.07);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+  line-height: 1.2;
+}
+
+.rl-lab-toggle__btn.active .rl-lab-toggle__count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.pagination {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: var(--space-6);
+}
+
+.ratelist--page {
+  padding-top: var(--space-12);
+}
+
+/* No overflow:hidden here (used to clip to the rounded corners below) —
+   an overflow:hidden ancestor silently breaks position:sticky on any
+   descendant (it isn't an actual scrolling container, so the sticky
+   element never gets to "travel": it just sits clipped in its static
+   position). .rl-head/.fr-head's own top corners and .rl-row/.fr-row's
+   own bottom corners carry matching border-radius instead, so the
+   rounded-corner look survives without it. */
+/* The controls and the table are one panel, as tall as the viewport and pinned under the site
+   header. Pinning the bar on its own was not enough: the card stayed in the page, so scrolling
+   slid it - and its head - up behind the bar while its rows sat in a scroller of their own. As
+   one sticky panel the card cannot move relative to the bar, and the only thing that scrolls
+   inside the rate list is the list.
+   The header height is measured - see js/modules/sticky-offsets.js. */
+.rl-shell {
+  position: static;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The card takes whatever the bar above it leaves, so no calc has to guess the bar's height.
+   The head is not pinned: it is the first row of a panel that does not move. */
+.rl-table {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 24px -4px rgba(10,46,42, 0.08);
+}
+
+.rl-body {
+  max-height: 600px;
+  min-height: 360px;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #C6CFD8 transparent;
+}
+
+.rl-body::-webkit-scrollbar {
+  width: 10px;
+}
+
+.rl-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rl-body::-webkit-scrollbar-thumb {
+  background: #C6CFD8;
+  border-radius: 999px;
+  border: 3px solid #fff;
+}
+
+.rl-body::-webkit-scrollbar-thumb:hover {
+  background: #A7B4C0;
+}
+
+.rl-foot {
+  flex: 0 0 auto;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: var(--space-3) var(--space-4);
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.rl-foot .pagination {
+  margin: 0;
+}
+
+.rl-foot .pagination:empty {
+  display: none;
+}
+
+/* Narrow screens and short ones: the rows become stacked cards, and what is left of the
+   viewport under the two bars is too little to scroll inside. The page takes it back, and the
+   table head goes back to pinning on its own. */
+@media (max-width:900px),
+(max-height:480px) {
+  .rl-shell {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    display: block !important;
+    padding-bottom: 0 !important;
+  }
+
+  .rl-shell>.fr-sticky-controls {
+    position: sticky !important;
+    top: var(--sticky-header-h, 60px) !important;
+    z-index: 40 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .rl-table {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .rl-body {
+    overflow: visible !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}
+
+.rl-head,
+.rl-row {
+  display: grid;
+  grid-template-columns: minmax(78px, 0.75fr) minmax(160px, 2.2fr) minmax(132px, 1.3fr) minmax(104px, 0.95fr) minmax(68px, 0.68fr) minmax(64px, 0.72fr) minmax(64px, 0.72fr) minmax(72px, 0.78fr) 44px;
+  gap: 10px;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+.rl-row > * {
+  min-width: 0;
+}
+
+.rl-table--no-tech-sample .col-tech,
+.rl-table--no-tech-sample .col-sample {
+  display: none !important;
+}
+
+.rl-table--no-tech-sample .rl-head,
+.rl-table--no-tech-sample .rl-row {
+  grid-template-columns: 135px minmax(0, 2fr) 90px 105px 105px 105px 54px;
+}
+
+/* Sticky, same technique as .fr-sticky-controls above (position:sticky +
+   opaque background so scrolling rows don't show through) — stacks right
+   below it rather than at the same top:64px, so the two don't overlap.
+   The 260px = .fr-sticky-controls' own ~196px rendered height + its own
+   64px top offset; re-measure both if either bar's content changes.
+   z-index:30 keeps it above row content but below .fr-sticky-controls'
+   own z-index:40. Only ever visible above 960px — the responsive rule
+   below hides both .rl-head and .fr-head entirely under that, so
+   nothing extra is needed to turn this off on mobile.
+   Its own top corners are rounded to match .rl-table's (see .rl-table's
+   own comment on why overflow:hidden isn't what clips them anymore). */
+.rl-head {
+  position: relative;
+  z-index: 30;
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  /* Was pale grey text on the same stone the page uses, which made the header read as just
+     another row. Navy with light type separates the two at a glance and is opaque, which the
+     sticky behaviour needs anyway. */
+  color: rgba(255, 255, 255, 0.88);
+  border-bottom: none;
+  background: linear-gradient(180deg, var(--navy-2) 0%, var(--navy) 100%);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  padding-right: calc(var(--space-4) + 10px);
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+.rl-row {
+  border-bottom: 1px solid #EAECEF;
+  transition: background var(--transition-fast);
+}
+
+.rl-row:last-child {
+  border-bottom: none;
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+/* Banding. Nine columns is a long way for the eye to travel on flat white, and the money
+   columns sit at the far end from the test name. .rl-head is the first child, so the rows
+   themselves start at 2 - odd children are therefore every other row. */
+.rl-row:nth-child(odd) {
+  background: #FAFBFC;
+}
+
+.rl-row:hover,
+.rl-row:nth-child(odd):hover {
+  background: var(--teal-bg);
+}
+
+/* Columns 1-2 read as text, 3-9 are short labels, money, chip and add button.
+   All centred so headings and values sit directly above/below each other. */
+.rl-head>*:nth-child(n+3),
+.rl-row>*:nth-child(n+3) {
+  justify-self: center;
+  text-align: center;
+}
+
+.rl-head>*:nth-child(6),
+.rl-head>*:nth-child(7),
+.rl-row>*:nth-child(6),
+.rl-row>*:nth-child(7) {
+  justify-self: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-head>*:nth-child(8),
+.rl-head>*:nth-child(9),
+.rl-row>*:nth-child(8),
+.rl-row>*:nth-child(9) {
+  justify-self: center;
+  text-align: center;
+}
+
+.rl-row.is-added {
+  background: rgba(27, 110, 98, 0.06);
+}
+
+.rl-disclaimer {
+  flex: 0 0 auto;
+  margin-top: var(--space-3);
+  margin-bottom: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.rl-disclaimer .pc-note__icon {
+  width: 14px;
+  height: 14px;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* ---------- Shared .fr-head/.fr-row grid shell — the base
+   grid-template-columns here is always overridden by the more specific
+   .fr-panels-head/.fr-panels-row rule below (the only thing still using
+   this shell, since the homepage's own Tests view uses .rl-head/.rl-row
+   instead); the non-grid properties (padding, border, hover, etc.) stay
+   shared between the two. */
+.fr-head,
+.fr-row {
+  display: grid;
+  grid-template-columns: 135px minmax(0, 1.8fr) 110px 130px 110px 54px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Sticky, same reasoning as .rl-head above — this is the Profiles view's
+   own header row, sharing the same position in the layout (toggled
+   display:none/'' against .rl-head, never both visible at once), so it
+   needs the same top offset to line up in the same spot. */
+.fr-head {
+  position: relative;
+  z-index: 30;
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: rgba(255, 255, 255, 0.88);
+  border-bottom: none;
+  background: linear-gradient(180deg, var(--navy-2) 0%, var(--navy) 100%);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+.fr-row {
+  border-bottom: 1px solid #EAECEF;
+  transition: background var(--transition-fast);
+}
+
+.fr-row:last-child {
+  border-bottom: none;
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+.fr-row:nth-child(odd) {
+  background: #FAFBFC;
+}
+
+.fr-row:hover,
+.fr-row:nth-child(odd):hover {
+  background: var(--teal-bg);
+}
+
+/* Panels table (see js/modules/panels-table.js) — same shell, but 6
+   columns (Profile, Tests included, first rate, second rate, badge,
+   Action) instead of the Tests view's: no per-test code column, but
+   its own Tests-included count instead (packageTestCount() — every
+   priced code plus any calculated/derived parameters, e.g. AVM
+   Profile A shows 36 even though it's 26 priced codes). Needs both
+   classes combined for specificity over the plain .fr-head/.fr-row
+   rule above. */
+.fr-head.fr-panels-head,
+.fr-row.fr-panels-row {
+  grid-template-columns: minmax(0, 1.8fr) 100px 120px 120px 120px 54px;
+}
+
+.fr-head.fr-panels-head {
+  padding-right: calc(var(--space-4) + 10px);
+}
+
+/* Desktop only: every column after the name (and after Code on the Tests
+   table) is centred — header and values alike, so each figure sits
+   right under its own heading. Phones use the card layout instead. */
+@media (min-width:961px) {
+
+  .rl-head> :nth-child(n+3):not(:last-child),
+  .rl-row> :nth-child(n+3):not(:last-child),
+  .fr-head.fr-panels-head> :nth-child(n+2):not(:last-child),
+  .fr-row.fr-panels-row> :nth-child(n+2):not(:last-child) {
+    text-align: center;
+  }
+}
+
+/* Tests vs Profiles switch above the homepage rate list — a
+   segmented control, not filter chips (.rl-filter), since it's picking
+   the dataset itself rather than narrowing one. */
+.fr-view-toggle {
+  height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  background: var(--paper-2);
+  border: 1.5px solid var(--line-dark);
+  border-radius: var(--radius-full);
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 0;
+  flex: none;
+}
+
+.fr-view-toggle__btn {
+  height: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 0 14px;
+  min-width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.fr-view-toggle__btn:hover {
+  color: var(--ink);
+}
+
+.fr-view-toggle__btn.active {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* Interactive Profile Name button — clicking the profile name itself toggles
+   the tests included dropdown, with a count badge and chevron indicator */
+.fr-profile-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 5px 8px;
+  margin: -5px -8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.fr-profile-toggle:hover {
+  background: rgba(2, 135, 144, 0.08);
+}
+
+.fr-profile-toggle:hover .fr-profile-name {
+  color: var(--teal);
+}
+
+.fr-profile-name {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.35;
+  transition: color var(--transition-fast);
+}
+
+.fr-profile-count {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--teal);
+  background: rgba(2, 135, 144, 0.1);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.fr-panel-details {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  border-left: 3px solid var(--teal);
+  box-shadow: inset 0 2px 5px rgba(10,46,42, 0.03);
+}
+
+.fr-panel-details__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: var(--space-3);
+}
+
+.fr-panel-details p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.fr-panel-details__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--navy);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.fr-tests__prose {
+  font-style: italic;
+}
+
+/* Modern pill chips with clean spacing and subtle hover */
+.fr-tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fr-tests__item {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--navy);
+  background: #ffffff;
+  border: 1px solid rgba(10,46,42, 0.12);
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(10,46,42, 0.04);
+  transition: all var(--transition-fast);
+}
+
+.fr-tests__item:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(2, 135, 144, 0.12);
+}
+
+/* What the profile works out from the tests above follows them on its own line, set apart by
+   a lighter, dashed chip rather than by a heading. */
+.fr-tests--derived {
+  margin-top: 8px;
+}
+
+.fr-tests--derived .fr-tests__item {
+  background: rgba(244, 247, 249, 0.8);
+  border-style: dashed;
+  border-color: #CBD5E1;
+  color: var(--ink-soft);
+}
+
+@media (max-width:600px) {
+  .fr-tests__item {
+    white-space: normal;
+  }
+}
+
+/* Multi-panel packages (AVM Profile A/B/C, AVM Anemia A — see data.js's
+   per-package `groups`) break their "Tests included" line into one
+   sub-block per named panel it's built from, instead of one flattened
+   line of every test. Each block gets a small colored rail so a
+   several-line panel like Liver Profile still reads as one unit at a
+   glance, rather than leaning on bold text alone to separate it from
+   the block above and below. Standalone tests split out of what used
+   to be one "Additional Tests" bucket (Calcium, CRP, TSH, ...) get this
+   exact same block treatment (see panels-table.js) — just without a
+   body line, since a one-item line would only repeat the heading. */
+.fr-panel-details__group {
+  margin-top: var(--space-4);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--teal-bg);
+}
+
+.fr-panel-details__group:first-child {
+  margin-top: 0;
+}
+
+.fr-panel-details__group-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 3px;
+}
+
+/* Was 56px of padding above a three column grid with 40px gaps, most of it empty, which
+   ran the footer to most of a screen on a laptop. Half the padding, tighter gaps, and the
+   link lists set in two columns each so the width is used rather than left blank. */
+footer {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  clear: both;
+  background: var(--navy);
+  color: #B9C7D1;
+  padding: var(--space-8) 0 var(--space-4);
+}
+
+.footer__top {
+  display: grid;
+  grid-template-columns: 1.4fr 1.1fr 1fr;
+  gap: var(--space-6) var(--space-8);
+  margin-bottom: var(--space-6);
+  align-items: start;
+}
+
+.footer__brand p {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: #93A6B4;
+  max-width: 30ch;
+  line-height: 1.55;
+}
+
+.footer__brand .brand__logo {
+  height: 50px;
+  width: auto;
+  background-color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 0px;
+  display: inline-block;
+  box-sizing: content-box;
+}
+
+footer h4 {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #7E93A2;
+  margin-bottom: var(--space-3);
+}
+
+footer ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px var(--space-5);
+}
+
+footer ul li {
+  margin-bottom: 0;
+  font-size: var(--text-sm);
+  line-height: 1.9;
+}
+
+.footer__contact ul {
+  grid-template-columns: 1fr;
+}
+
+footer a {
+  text-decoration: none;
+  color: #C6D3DC;
+  transition: color var(--transition-fast);
+}
+
+footer a:hover {
+  color: #fff;
+}
+
+.footer__wa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer__wa-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #25D366;
+}
+
+.footer__mail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer__mail-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #E7C65B;
+}
+
+.footer__bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-2xs);
+  color: #7E93A2;
+}
+
+/* ---------- Cart / detail drawers — frosted glass ---------- */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 32, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  z-index: 80;
+}
+
+.cart-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: min(560px, 96vw);
+  /* Was 420px and 0.86 alpha. Too narrow once a basket had more than a few tests - the name
+     and its prices wrapped onto three lines each - and the page behind showed through the
+     figures. Wider, and opaque so the numbers are legible. */
+  background: #FBFBF8;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  z-index: 90;
+  box-shadow: -24px 0 50px -20px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--transition-slow);
+}
+
+.cart-drawer.open {
+  transform: translateX(0);
+}
+
+.cart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--line);
+  gap: var(--space-3);
+  background: #fff;
+}
+
+.cart-head__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.cart-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-6) var(--space-4);
+}
+
+.cart-foot {
+  flex: 0 0 auto;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding: var(--space-4) var(--space-6);
+  box-shadow: 0 -8px 18px -14px rgba(10,46,42, 0.4);
+}
+
+.cart-actions {
+  display: none !important;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+/* Floating WhatsApp button — bottom-right on every public page.
+   z-index sits under the cart overlay (80) so the drawer covers it. */
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 70;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #25D366;
+  color: #fff;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.wa-float:hover {
+  background: #1EBE5B;
+  transform: scale(1.08);
+}
+
+.wa-float svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width:640px) {
+  .wa-float {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .wa-float svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media print {
+  .wa-float {
+    display: none;
+  }
+}
+
+/* Nothing caps the table card on a narrow or short screen, so the table head pins under the
+   two bars on its own again. Last in the file because .rl-head/.fr-head set position later up
+   and an equally specific rule only wins from here. */
+@media (max-width:900px),
+(max-height:480px) {
+
+  .rl-head,
+  .fr-head {
+    position: sticky;
+    top: calc(var(--sticky-header-h, 85px) + var(--sticky-controls-h, 196px) - 1px);
+  }
+}

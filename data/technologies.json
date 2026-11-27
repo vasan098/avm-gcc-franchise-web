@@ -1,0 +1,114 @@
+[
+  {
+    "id": "photometry",
+    "label": "Photometry",
+    "fg": "#0B3E66",
+    "bd": "#1E63B4",
+    "bg": "#DDEAF7"
+  },
+  {
+    "id": "clia",
+    "label": "C.L.I.A",
+    "fg": "#0E2238",
+    "bd": "#2C4863",
+    "bg": "#E1E7EC"
+  },
+  {
+    "id": "ise",
+    "label": "I.S.E",
+    "fg": "#1E5631",
+    "bd": "#2F8F4E",
+    "bg": "#DFF3E3"
+  },
+  {
+    "id": "hplc-fia",
+    "label": "H.P.L.C / FIA",
+    "fg": "#7A4E14",
+    "bd": "#B96E1D",
+    "bg": "#FBEAD3"
+  },
+  {
+    "id": "hematology",
+    "label": "Hematology",
+    "fg": "#7A3223",
+    "bd": "#B44637",
+    "bg": "#F5DFD9"
+  },
+  {
+    "id": "microscopy-pathology",
+    "label": "Microscopy & Clinical Pathology",
+    "fg": "#1F4260",
+    "bd": "#3C6E96",
+    "bg": "#DCE9F3"
+  },
+  {
+    "id": "lcms-ms",
+    "label": "LC-MS / GC-MS",
+    "fg": "#5C1D82",
+    "bd": "#8E38C4",
+    "bg": "#F3E8FA"
+  },
+  {
+    "id": "icp-ms",
+    "label": "ICP-MS",
+    "fg": "#005A60",
+    "bd": "#028790",
+    "bg": "#DFF5F7"
+  },
+  {
+    "id": "molecular-genetics-pcr-ngs",
+    "label": "Molecular Genetics / PCR & NGS",
+    "fg": "#0F766E",
+    "bd": "#14B8A6",
+    "bg": "#CCFBF1"
+  },
+  {
+    "id": "ihc",
+    "label": "IHC (Immunohistochemistry)",
+    "fg": "#9A3412",
+    "bd": "#EA580C",
+    "bg": "#FFEDD5"
+  },
+  {
+    "id": "elisa-eia",
+    "label": "ELISA / EIA",
+    "fg": "#1D4ED8",
+    "bd": "#3B82F6",
+    "bg": "#DBEAFE"
+  },
+  {
+    "id": "flow-cytometry",
+    "label": "Flow Cytometry",
+    "fg": "#6D28D9",
+    "bd": "#8B5CF6",
+    "bg": "#EDE9FE"
+  },
+  {
+    "id": "turbidimetry-nephelometry",
+    "label": "Immunoturbidimetry & Nephelometry",
+    "fg": "#4338CA",
+    "bd": "#6366F1",
+    "bg": "#E0E7FF"
+  },
+  {
+    "id": "specialised-biofunctional",
+    "label": "Specialised / Bio-Functional",
+    "fg": "#334155",
+    "bd": "#64748B",
+    "bg": "#F1F5F9"
+  },
+  {
+    "id": "electrophoresis-immunofixation",
+    "label": "Electrophoresis & Immunofixation",
+    "fg": "#831843",
+    "bd": "#DB2777",
+    "bg": "#FCE7F3"
+  },
+  {
+    "id": "rapid-strip-poc",
+    "label": "Rapid / Strip / POC",
+    "fg": "#713F12",
+    "bd": "#CA8A04",
+    "bg": "#FEF9C3"
+  }
+]

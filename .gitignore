@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+scratch/
+.vercel
+.env*
+
+# Office temporary lock files
+~$*
+~$*.xlsx
+~$*.xls
