@@ -1,4 +1,14 @@
 /* React SPA refinements preserving Royal Gulf Jewel aesthetic */
+html {
+  scroll-behavior: smooth;
+}
+
+section[id],
+article[id],
+div[id] {
+  scroll-margin-top: 84px;
+}
+
 .ax-links a.active {
   background: linear-gradient(135deg, #4F46E5, #9333EA);
   color: #fff !important;

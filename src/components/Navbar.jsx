@@ -25,13 +25,13 @@ export default function Navbar() {
   const goToHash = (hash) => (e) => {
     e.preventDefault();
     setMenuOpen(false);
-    if (location.pathname !== '/' || location.hash !== hash) {
+    if (location.pathname === '/') {
+      const el = document.getElementById(hash.slice(1));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (location.hash !== hash) navigate(`/${hash}`);
+    } else {
       navigate(`/${hash}`);
     }
-    setTimeout(() => {
-      const el = document.querySelector(hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, location.pathname !== '/' ? 120 : 20);
   };
 
   return (

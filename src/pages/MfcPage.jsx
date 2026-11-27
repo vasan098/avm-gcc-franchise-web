@@ -349,53 +349,88 @@ export default function MfcPage() {
 
       <section className="ax-section" id="faq">
         <div className="wrap">
-          <div className="ax-head reveal in">
-            <span className="ax-eyebrow">Common Questions</span>
-            <h2>Frequently Asked Questions</h2>
-            <p>Straightforward answers about eligibility, onboarding milestones, and monthly payouts.</p>
+          <div className="ax-faq-layout reveal in">
+            <div className="ax-faq-intro">
+              <span className="ax-eyebrow">Common Questions</span>
+              <h2>Frequently Asked Questions</h2>
+              <p>Straightforward answers about eligibility, onboarding milestones, and monthly payouts.</p>
+
+              <div className="ax-faq-help">
+                <strong>Need a quick walkthrough?</strong>
+                <p>Talk directly with our GCC Partner Desk to activate your Master Franchisee Code.</p>
+                <a className="ax-btn ax-btn--wa" href={mfcWaHref} target="_blank" rel="noopener noreferrer">
+                  Ask on WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <div className="ax-faq-list">
+              <details className="ax-faq-item" open>
+                <summary>
+                  <span className="ax-faq-q">
+                    <span className="ax-faq-num">01</span>
+                    <span>How do I become an MFC partner?</span>
+                  </span>
+                </summary>
+                <div className="ax-faq-item__body">
+                  Once you register your interest and complete a quick orientation with our Growth Team, you are issued
+                  your official Master Franchisee Code (MFC). Every B2B Client you onboard is permanently linked to your
+                  code.
+                </div>
+              </details>
+              <details className="ax-faq-item">
+                <summary>
+                  <span className="ax-faq-q">
+                    <span className="ax-faq-num">02</span>
+                    <span>When will this {moneyFromInr(2500)} onboarding incentive be paid?</span>
+                  </span>
+                </summary>
+                <div className="ax-faq-item__body">
+                  The {moneyFromInr(2500)} milestone incentive is paid on completion of {moneyFromInr(25000)} realized
+                  revenue by your onboarded B2B Client with AVMLabs.
+                </div>
+              </details>
+              <details className="ax-faq-item">
+                <summary>
+                  <span className="ax-faq-q">
+                    <span className="ax-faq-num">03</span>
+                    <span>How does the 10% monthly revenue incentive work?</span>
+                  </span>
+                </summary>
+                <div className="ax-faq-item__body">
+                  For every B2B Client under your code, you receive 10% of their monthly diagnostic test billing with
+                  AVMLabs, up to {moneyFromInr(6000)} per client per month, for 4 years on an ongoing recurring basis.
+                  Minimum 10 BBC overall to be eligible for incentive.
+                </div>
+              </details>
+              <details className="ax-faq-item">
+                <summary>
+                  <span className="ax-faq-q">
+                    <span className="ax-faq-num">04</span>
+                    <span>Can I onboard B2B Clients across multiple cities or GCC countries?</span>
+                  </span>
+                </summary>
+                <div className="ax-faq-item__body">
+                  Yes. There are no territorial restrictions in the MFC model. You can onboard clinics, polyclinics,
+                  hospitals, and diagnostic centres across the UAE, Saudi Arabia, Bahrain, and Oman.
+                </div>
+              </details>
+              <details className="ax-faq-item">
+                <summary>
+                  <span className="ax-faq-q">
+                    <span className="ax-faq-num">05</span>
+                    <span>How and when are incentives paid out?</span>
+                  </span>
+                </summary>
+                <div className="ax-faq-item__body">
+                  Incentives are credited directly to your bank account with complete transparency, regular settlement
+                  cycles, and a detailed account statement. Minimum 10 BBC overall to be eligible for incentive.
+                </div>
+              </details>
+            </div>
           </div>
 
-          <div className="ax-faq-list reveal in">
-            <details className="ax-faq-item" open>
-              <summary>How do I become an MFC partner?</summary>
-              <div className="ax-faq-item__body">
-                Once you register your interest and complete a quick orientation with our Growth Team, you are issued
-                your official Master Franchisee Code (MFC). Every B2B Client you onboard is permanently linked to your
-                code.
-              </div>
-            </details>
-            <details className="ax-faq-item">
-              <summary>When will this {moneyFromInr(2500)} onboarding incentive be paid?</summary>
-              <div className="ax-faq-item__body">
-                The {moneyFromInr(2500)} milestone incentive is paid on completion of {moneyFromInr(25000)} realized
-                revenue by your onboarded B2B Client with AVMLabs.
-              </div>
-            </details>
-            <details className="ax-faq-item">
-              <summary>How does the 10% monthly revenue incentive work?</summary>
-              <div className="ax-faq-item__body">
-                For every B2B Client under your code, you receive 10% of their monthly diagnostic test billing with
-                AVMLabs, up to {moneyFromInr(6000)} per client per month, for 4 years on an ongoing recurring basis.
-                Minimum 10 BBC overall to be eligible for incentive.
-              </div>
-            </details>
-            <details className="ax-faq-item">
-              <summary>Can I onboard B2B Clients across multiple cities or GCC countries?</summary>
-              <div className="ax-faq-item__body">
-                Yes. There are no territorial restrictions in the MFC model. You can onboard clinics, polyclinics,
-                hospitals, and diagnostic centres across the UAE, Saudi Arabia, Bahrain, and Oman.
-              </div>
-            </details>
-            <details className="ax-faq-item">
-              <summary>How and when are incentives paid out?</summary>
-              <div className="ax-faq-item__body">
-                Incentives are credited directly to your bank account with complete transparency, regular settlement
-                cycles, and a detailed account statement. Minimum 10 BBC overall to be eligible for incentive.
-              </div>
-            </details>
-          </div>
-
-          <div className="ax-cta-banner reveal in" style={{ marginTop: 40 }}>
+          <div className="ax-cta-banner reveal in" style={{ marginTop: 48 }}>
             <div>
               <span className="ax-eyebrow ax-eyebrow--light">Start Today</span>
               <h2>Ready to launch as an AVMLabs GCC Solopreneur?</h2>

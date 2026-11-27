@@ -10,15 +10,12 @@ export default function Footer() {
 
   const goToHash = (hash) => (e) => {
     e.preventDefault();
-    if (location.pathname !== '/') {
-      navigate(`/${hash}`);
-      setTimeout(() => {
-        const el = document.querySelector(hash);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+    if (location.pathname === '/') {
+      const el = document.getElementById(hash.slice(1));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (location.hash !== hash) navigate(`/${hash}`);
     } else {
-      const el = document.querySelector(hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      navigate(`/${hash}`);
     }
   };
 

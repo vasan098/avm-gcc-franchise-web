@@ -9,11 +9,39 @@ import FiltersDrawer from './FiltersDrawer';
 import TestDetailDrawer from './TestDetailDrawer';
 
 export default function Layout({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
-  // Scroll to top on route change & trigger .reveal animations
+  // Scroll to hash target (cross-page or same-page) or top on route change
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      let attempts = 0;
+      let timerId = null;
+
+      const tryScroll = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (attempts < 10) {
+          attempts += 1;
+          timerId = setTimeout(tryScroll, 40);
+        }
+      };
+
+      const rafId = requestAnimationFrame(tryScroll);
+      return () => {
+        cancelAnimationFrame(rafId);
+        if (timerId) clearTimeout(timerId);
+      };
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname, hash, key]);
+
+  // Trigger .reveal animations on route change
+  useEffect(() => {
     const els = Array.from(document.querySelectorAll('.reveal'));
     if (!els.length) return;
     const io = new IntersectionObserver(
