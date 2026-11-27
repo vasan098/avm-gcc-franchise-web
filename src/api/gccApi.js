@@ -103,7 +103,7 @@ export async function login(forceRefresh = false) {
   return inflightLogin;
 }
 
-async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3) {
+async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3, retries5xx = 1) {
   const token = await login(false);
   const res = await fetch(`${GCC_API_CONFIG.BASE_URL}${pathWithQuery}`, {
     method: 'GET',
@@ -115,7 +115,7 @@ async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3) {
   if (res.status === 401 && retryOn401) {
     clearToken();
     await login(true);
-    return authedGet(pathWithQuery, false, retries429);
+    return authedGet(pathWithQuery, false, retries429, retries5xx);
   }
   if (res.status === 429 && retries429 > 0) {
     const ra = Number(res.headers && res.headers.get && res.headers.get('retry-after'));
@@ -123,7 +123,11 @@ async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3) {
     const fallbackWait = Math.min(2000 * attempt, 7000);
     const waitMs = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 12000) : fallbackWait;
     await new Promise((r) => setTimeout(r, waitMs));
-    return authedGet(pathWithQuery, retryOn401, retries429 - 1);
+    return authedGet(pathWithQuery, retryOn401, retries429 - 1, retries5xx);
+  }
+  if (res.status >= 500 && res.status <= 504 && retries5xx > 0) {
+    await new Promise((r) => setTimeout(r, 1500));
+    return authedGet(pathWithQuery, retryOn401, retries429, retries5xx - 1);
   }
   if (!res.ok) throw new Error(`GCC API request failed (HTTP ${res.status})`);
   return res.json();
@@ -349,13 +353,109 @@ function formatTatHours(hrs) {
 
 export async function loadGccCatalog(country) {
   const locationId = country.locationId;
-  const franchiseData = await fetchFranchisePriceList({ pageSize: 100 });
+  let franchiseData = null;
+  let fallbackLocationData = null;
+  try {
+    franchiseData = await fetchFranchisePriceList({ pageSize: 100 });
+  } catch (err) {
+    fallbackLocationData = await fetchPriceList({ locationId, pageSize: 500 });
+  }
   const filtersData = await fetchFilters(locationId).catch(() => []);
 
   const tests = [];
   const packages = [];
   const byCode = {};
   const packageById = {};
+
+  if (!franchiseData && fallbackLocationData) {
+    (fallbackLocationData.items || []).forEach((it, idx) => {
+      const catCode = String(it.categoryCode || '').toUpperCase();
+      const catName = String(it.categoryName || '').trim();
+      const prodType = String(it.productType || 'TEST').toUpperCase();
+      const isProfile = catCode === 'AVM' || catCode === 'WELLNESS' || PROFILE_TYPES.has(prodType);
+      const processedAt = it.isLPL !== false ? 'LPL' : 'CRL';
+      const price = roundMoney(Number(it.price) || 0, country.decimals);
+      const paramCount = Number(it.testCount) || 1;
+      const rawCode = String(it.productCode || it.productId || `ITEM${idx + 1}`).trim();
+      const fastLabel = it.isFasting ? 'Fasting Required' : 'Non-Fasting';
+      const tatText = String(it.tat || '').trim();
+
+      if (isProfile) {
+        const pkgId = `GCC_PKG_${it.productId}`;
+        const pkg = {
+          id: pkgId,
+          productId: Number(it.productId),
+          sr: idx + 1,
+          code: rawCode,
+          displayCode: rawCode,
+          name: String(it.productName || '').trim(),
+          category: processedAt,
+          categoryCode: catCode || 'WELLNESS',
+          categoryName: catName || (catCode === 'AVM' ? 'AVM Profiles' : 'Wellness'),
+          productType: prodType,
+          processedAt,
+          labCode: it.labCode || 'AVM Labs',
+          isLPL: processedAt === 'LPL',
+          isFasting: Boolean(it.isFasting),
+          tat: tatText,
+          sample: fastLabel,
+          testCount: paramCount,
+          paramCount,
+          pricing: { b2b: price, b2c: price, margin: 0 },
+          b2b: price,
+          b2c: price,
+          pcclm: 0,
+          isLiveApi: true,
+          locationId,
+        };
+        packages.push(pkg);
+        packageById[pkgId] = pkg;
+      } else {
+        const testCode = rawCode || `T${it.productId}`;
+        const t = {
+          sr: idx + 1,
+          productId: Number(it.productId),
+          code: testCode,
+          displayCode: testCode,
+          name: String(it.productName || '').trim(),
+          categoryCode: catCode || 'TESTS',
+          categoryName: catName || 'Tests',
+          productType: prodType,
+          processedAt,
+          labCode: it.labCode || 'AVM Labs',
+          isLPL: processedAt === 'LPL',
+          isFasting: Boolean(it.isFasting),
+          tat: tatText,
+          sample: fastLabel,
+          sampleId: it.isFasting ? 'fasting' : 'non-fasting',
+          paramCount,
+          b2b: price,
+          b2c: price,
+          pcclm: 0,
+          isLiveApi: true,
+          locationId,
+        };
+        tests.push(t);
+        byCode[testCode] = t;
+      }
+    });
+
+    return {
+      locationId,
+      locationCode: country.locationCode,
+      locationName: country.locationLabel,
+      currency: fallbackLocationData.currencyCode || country.currency,
+      decimals: typeof fallbackLocationData.decimalPoints === 'number' ? fallbackLocationData.decimalPoints : country.decimals,
+      categories: fallbackLocationData.categories || [],
+      filters: (filtersData || []).filter((f) => f && f.name),
+      tests,
+      packages,
+      byCode,
+      packageById,
+      totalRecords: fallbackLocationData.totalRecords || (tests.length + packages.length),
+      isLiveApi: true,
+    };
+  }
 
   (franchiseData.items || []).forEach((it, idx) => {
     const p = it && it.product ? it.product : it || {};
