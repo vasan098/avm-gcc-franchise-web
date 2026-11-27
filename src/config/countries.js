@@ -132,7 +132,7 @@ export const ALIASES = {
 };
 
 export const GCC_API_CONFIG = {
-  BASE_URL: 'https://b2capi.avmlabs.com',
+  BASE_URL: '',
   LOGIN_PATH: '/api/v1/auth/guest/login',
   PRICE_LIST_PATH: '/api/v1/price-list',
   FRANCHISE_PRICE_LIST_PATH: '/api/v1/franchise/price-list',

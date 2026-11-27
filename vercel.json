@@ -4,6 +4,7 @@
   "installCommand": "npm install",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://b2capi.avmlabs.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
