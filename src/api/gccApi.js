@@ -103,19 +103,27 @@ export async function login(forceRefresh = false) {
   return inflightLogin;
 }
 
-async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3, retries5xx = 1) {
+async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3, retries5xx = 0, timeoutMs = 0) {
   const token = await login(false);
-  const res = await fetch(`${GCC_API_CONFIG.BASE_URL}${pathWithQuery}`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const controller = timeoutMs > 0 ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  let res;
+  try {
+    res = await fetch(`${GCC_API_CONFIG.BASE_URL}${pathWithQuery}`, {
+      method: 'GET',
+      headers: {
+        accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      signal: controller ? controller.signal : undefined,
+    });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   if (res.status === 401 && retryOn401) {
     clearToken();
     await login(true);
-    return authedGet(pathWithQuery, false, retries429, retries5xx);
+    return authedGet(pathWithQuery, false, retries429, retries5xx, timeoutMs);
   }
   if (res.status === 429 && retries429 > 0) {
     const ra = Number(res.headers && res.headers.get && res.headers.get('retry-after'));
@@ -123,11 +131,11 @@ async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3, retri
     const fallbackWait = Math.min(2000 * attempt, 7000);
     const waitMs = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 12000) : fallbackWait;
     await new Promise((r) => setTimeout(r, waitMs));
-    return authedGet(pathWithQuery, retryOn401, retries429 - 1, retries5xx);
+    return authedGet(pathWithQuery, retryOn401, retries429 - 1, retries5xx, timeoutMs);
   }
   if (res.status >= 500 && res.status <= 504 && retries5xx > 0) {
     await new Promise((r) => setTimeout(r, 1500));
-    return authedGet(pathWithQuery, retryOn401, retries429, retries5xx - 1);
+    return authedGet(pathWithQuery, retryOn401, retries429, retries5xx - 1, timeoutMs);
   }
   if (!res.ok) throw new Error(`GCC API request failed (HTTP ${res.status})`);
   return res.json();
@@ -272,7 +280,7 @@ export async function fetchFranchisePriceList({ pageSize = 100, productGroup = '
   };
 
   const run = (async () => {
-    const first = await authedGet(buildUrl(1));
+    const first = await authedGet(buildUrl(1), true, 1, 0, 10000);
     const data = first && first.data ? first.data : {};
     const paged = data.items || {};
     const allItems = Array.isArray(paged.items) ? paged.items.map(compactFranchiseItem) : [];
