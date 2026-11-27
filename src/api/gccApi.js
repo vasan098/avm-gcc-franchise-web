@@ -2,7 +2,7 @@ import { GCC_API_CONFIG } from '../config/countries';
 import { inrToLocal } from '../utils/formatters';
 
 const TOKEN_KEY = 'avm_dubai_guest_token_v1';
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 30 * 60 * 1000;
 
 let memToken = null;
 let memExpiresAt = 0;
@@ -19,19 +19,21 @@ let franchiseMemCache = null;
 let franchiseInflight = null;
 
 function readSessionCache(key) {
-  try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.expiresAt > Date.now()) return parsed.value;
-  } catch {}
+  for (const store of [sessionStorage, localStorage]) {
+    try {
+      const raw = store.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.expiresAt > Date.now()) return parsed.value;
+    } catch {}
+  }
   return null;
 }
 
 function writeSessionCache(key, value) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify({ value, expiresAt: Date.now() + CACHE_TTL_MS }));
-  } catch {}
+  const payload = JSON.stringify({ value, expiresAt: Date.now() + CACHE_TTL_MS });
+  try { sessionStorage.setItem(key, payload); } catch {}
+  try { localStorage.setItem(key, payload); } catch {}
 }
 
 function readCachedToken() {
@@ -280,7 +282,7 @@ export async function fetchFranchisePriceList({ pageSize = 100, productGroup = '
   };
 
   const run = (async () => {
-    const first = await authedGet(buildUrl(1), true, 1, 0, 10000);
+    const first = await authedGet(buildUrl(1), true, 1, 0, 8000);
     const data = first && first.data ? first.data : {};
     const paged = data.items || {};
     const allItems = Array.isArray(paged.items) ? paged.items.map(compactFranchiseItem) : [];
@@ -361,14 +363,20 @@ function formatTatHours(hrs) {
 
 export async function loadGccCatalog(country) {
   const locationId = country.locationId;
-  let franchiseData = null;
-  let fallbackLocationData = null;
-  try {
-    franchiseData = await fetchFranchisePriceList({ pageSize: 100 });
-  } catch (err) {
-    fallbackLocationData = await fetchPriceList({ locationId, pageSize: 500 });
+  // Run franchise price-list (8s cap), location price-list, and filters in parallel
+  // so there is zero sequential waiting if the franchise endpoint is slow.
+  const [franchiseRes, locationRes, filtersData] = await Promise.all([
+    fetchFranchisePriceList({ pageSize: 100 }).catch(() => null),
+    fetchPriceList({ locationId, pageSize: 500 }).catch(() => null),
+    fetchFilters(locationId).catch(() => []),
+  ]);
+
+  const franchiseData = franchiseRes && Array.isArray(franchiseRes.items) && franchiseRes.items.length > 0 ? franchiseRes : null;
+  const fallbackLocationData = locationRes && Array.isArray(locationRes.items) && locationRes.items.length > 0 ? locationRes : null;
+
+  if (!franchiseData && !fallbackLocationData) {
+    throw new Error('Unable to load diagnostic catalog. Please retry.');
   }
-  const filtersData = await fetchFilters(locationId).catch(() => []);
 
   const tests = [];
   const packages = [];
