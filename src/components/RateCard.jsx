@@ -503,7 +503,7 @@ export default function RateCard() {
 
                       <div className="cell-price">
                         <span className="mobile-label">B2B</span>
-                        {money(item.b2b)}
+                        {item.b2b != null ? money(item.b2b) : '—'}
                       </div>
 
                       <div className="cell-price is-b2c">
@@ -513,7 +513,9 @@ export default function RateCard() {
 
                       <div className="cell-margin-wrap">
                         <span className="mobile-label">PCCLM</span>
-                        <span className="cell-margin">+{money(Math.max(0, (item.b2c || 0) - (item.b2b || 0)))}</span>
+                        <span className="cell-margin">
+                          {item.b2b != null ? `+${money(Math.max(0, (item.b2c || 0) - item.b2b))}` : '—'}
+                        </span>
                       </div>
 
                       <div className="cell-action" onClick={(e) => e.stopPropagation()}>
