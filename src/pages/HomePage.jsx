@@ -18,57 +18,57 @@ export default function HomePage() {
   } = useApp();
 
   const stats = useMemo(() => {
-    if (!catalog) return { lpl: '—', crl: '—', lct: '—', tests: '—', totalProfiles: '—', total: '—' };
-    const allItems = [...catalog.packages, ...catalog.tests];
-    const lpl = allItems.filter((i) => i.processedAt === 'LPL').length;
-    const crl = allItems.filter((i) => i.processedAt === 'CRL').length;
-    const lct = allItems.filter((i) => i.processedAt === 'LCT').length;
+    if (!catalog) return { avm: '—', wellness: '—', tests: '—', totalProfiles: '—', total: '—' };
+    const avm = catalog.packages.filter((p) => p.categoryCode === 'AVM').length;
+    const wellness = catalog.packages.filter((p) => p.categoryCode !== 'AVM').length;
+    const tests = catalog.tests.length;
     return {
-      lpl,
-      crl,
-      lct,
-      tests: catalog.tests.length,
+      avm,
+      wellness,
+      tests,
       totalProfiles: catalog.packages.length,
-      total: allItems.length,
+      total: catalog.packages.length + tests,
     };
   }, [catalog]);
 
-  const jumpToCategory = (lab) => (e) => {
+  const jumpToCategory = (cat) => (e) => {
     e.preventDefault();
-    setLabFilter(lab);
-    setViewMode('all');
+    setLabFilter(cat);
     setCurrentPage(1);
+    if (cat === 'TESTS') setViewMode('tests');
+    else if (cat === 'AVM' || cat === 'WELLNESS') setViewMode('profiles');
+    else setViewMode('all');
     const el = document.getElementById('ratelist');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   const tierCards = [
     {
-      lab: 'LPL',
+      lab: 'AVM',
       cls: 'ax-tier-tile--lpl',
-      code: 'LPL · LOCAL LAB',
-      name: 'Local Processing Lab',
-      meta: 'Routine biochemistry, hematology & wellness panels',
-      primary: stats.lpl,
-      primaryLbl: 'Items',
+      code: 'AVM · PROFILES',
+      name: 'AVM Profiles',
+      meta: 'Signature diabetic & comprehensive panels',
+      primary: stats.avm,
+      primaryLbl: 'Profiles',
     },
     {
-      lab: 'CRL',
+      lab: 'WELLNESS',
       cls: 'ax-tier-tile--crl',
-      code: 'CRL · REFERENCE LAB',
-      name: 'Central Reference Lab',
-      meta: 'Specialised hormones, immunology & advanced profiles',
-      primary: stats.crl,
-      primaryLbl: 'Items',
+      code: 'WELLNESS · PROFILES',
+      name: 'Wellness Profiles',
+      meta: 'Preventive, organ & lifestyle packages',
+      primary: stats.wellness,
+      primaryLbl: 'Profiles',
     },
     {
-      lab: 'LCT',
+      lab: 'TESTS',
       cls: 'ax-tier-tile--lct',
-      code: 'LCT · GENOMICS & SPECIAL',
-      name: 'Low Cost / Specialised',
-      meta: 'Genetics, molecular panels & specialised assays',
-      primary: stats.lct,
-      primaryLbl: 'Items',
+      code: 'TESTS · INDIVIDUAL',
+      name: 'Individual Tests',
+      meta: 'Standalone biomarkers, CBC & components',
+      primary: stats.tests,
+      primaryLbl: 'Tests',
     },
   ];
 

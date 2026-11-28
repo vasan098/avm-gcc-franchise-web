@@ -320,25 +320,20 @@ export async function fetchFranchisePriceList({ pageSize = 100, productGroup = '
 }
 
 export async function fetchProductIdsForGroup(groupName, locationId) {
-  const key = `fr:${groupName}`;
+  const key = `${locationId}:${groupName}`;
   if (groupIdsCache.has(key)) return groupIdsCache.get(key);
   if (groupInflight.has(key)) return groupInflight.get(key);
 
-  const p = fetchFranchisePriceList({ pageSize: 100, productGroup: groupName })
+  const p = fetchPriceList({ locationId, pageSize: 500, productGroup: groupName })
     .then((res) => {
       const idSet = new Set(
         (res.items || [])
-          .map((it) => Number(it?.product?.productId ?? it?.productId))
+          .map((it) => Number(it.productId))
           .filter((id) => Number.isFinite(id) && id > 0)
       );
       groupIdsCache.set(key, idSet);
       return idSet;
     })
-    .catch(() =>
-      fetchPriceList({ locationId, pageSize: 500, productGroup: groupName }).then(
-        (res) => new Set((res.items || []).map((it) => Number(it.productId)))
-      )
-    )
     .finally(() => {
       groupInflight.delete(key);
     });
@@ -363,264 +358,107 @@ function formatTatHours(hrs) {
 
 export async function loadGccCatalog(country) {
   const locationId = country.locationId;
-  // Run franchise price-list (8s cap), location price-list, and filters in parallel
-  // so there is zero sequential waiting if the franchise endpoint is slow.
-  const [franchiseRes, locationRes, filtersData] = await Promise.all([
-    fetchFranchisePriceList({ pageSize: 100 }).catch(() => null),
-    fetchPriceList({ locationId, pageSize: 500 }).catch(() => null),
+  const [locationData, filtersData] = await Promise.all([
+    fetchPriceList({ locationId, pageSize: 500 }),
     fetchFilters(locationId).catch(() => []),
   ]);
-
-  const franchiseData = franchiseRes && Array.isArray(franchiseRes.items) && franchiseRes.items.length > 0 ? franchiseRes : null;
-  const fallbackLocationData = locationRes && Array.isArray(locationRes.items) && locationRes.items.length > 0 ? locationRes : null;
-
-  if (!franchiseData && !fallbackLocationData) {
-    throw new Error('Unable to load diagnostic catalog. Please retry.');
-  }
 
   const tests = [];
   const packages = [];
   const byCode = {};
   const packageById = {};
-  const seenProductIds = new Set();
 
-  // Index franchise items for B2B/B2C ratio lookup when a location item also exists in franchise API
-  const franchiseById = new Map();
-  const franchiseByCode = new Map();
-  const franchiseByName = new Map();
-  if (franchiseData) {
-    (franchiseData.items || []).forEach((it) => {
-      const p = it && it.product ? it.product : it || {};
-      const pid = Number(p.productId);
-      if (Number.isFinite(pid) && pid > 0) franchiseById.set(pid, it);
-      const pCode = String(p.productCode || '').trim().toUpperCase();
-      if (pCode && !franchiseByCode.has(pCode)) franchiseByCode.set(pCode, it);
-      const pName = String(p.productName || p.shortName || '').trim().toUpperCase();
-      if (pName && !franchiseByName.has(pName)) franchiseByName.set(pName, it);
-    });
-  }
+  (locationData.items || []).forEach((it, idx) => {
+    const productId = Number(it.productId);
+    const catCode = String(it.categoryCode || '').toUpperCase();
+    const catName = String(it.categoryName || '').trim();
+    const prodType = String(it.productType || 'TEST').toUpperCase();
+    const isProfile = catCode === 'AVM' || catCode === 'WELLNESS' || PROFILE_TYPES.has(prodType);
+    const processedAt = it.isLPL !== false ? 'LPL' : 'CRL';
+    const price = roundMoney(Number(it.price) || 0, country.decimals);
 
-  let srCounter = 1;
+    const rawCode = String(it.productCode || it.shortName || productId || `ITEM${idx + 1}`).trim();
+    const displayCode = String(it.shortName || rawCode).trim();
+    const nameStr = String(it.productName || it.itemDesc || '').trim();
+    const paramCount =
+      Number(it.totalParameterCount) ||
+      Number(it.includedTestCount) ||
+      Number(it.testCount) ||
+      1;
+    const fastLabel = it.isFasting ? 'Fasting Required' : 'Non-Fasting';
+    const tatText = formatTatHours(it.processTat) || String(it.tat || '').trim();
 
-  // 1. Always include native GCC location items first (exact native price, parameter counts & TAT)
-  if (fallbackLocationData) {
-    (fallbackLocationData.items || []).forEach((it, idx) => {
-      const productId = Number(it.productId);
-      if (Number.isFinite(productId) && productId > 0) seenProductIds.add(productId);
-
-      const catCode = String(it.categoryCode || '').toUpperCase();
-      const catName = String(it.categoryName || '').trim();
-      const prodType = String(it.productType || 'TEST').toUpperCase();
-      const isProfile = catCode === 'AVM' || catCode === 'WELLNESS' || PROFILE_TYPES.has(prodType);
-      const processedAt = it.isLPL !== false ? 'LPL' : 'CRL';
-      const nativePrice = roundMoney(Number(it.price) || 0, country.decimals);
-
-      const rawCode = String(it.productCode || it.shortName || productId || `ITEM${idx + 1}`).trim();
-      const nameStr = String(it.productName || it.itemDesc || '').trim();
-      const matchedFr =
-        franchiseById.get(productId) ||
-        franchiseByCode.get(rawCode.toUpperCase()) ||
-        franchiseByName.get(nameStr.toUpperCase()) ||
-        null;
-
-      let b2b = null;
-      let b2c = nativePrice;
-      let pcclm = null;
-      if (matchedFr && Number(matchedFr.b2BPrice) > 0 && Number(matchedFr.b2CPrice) > 0) {
-        const ratio = Number(matchedFr.b2BPrice) / Number(matchedFr.b2CPrice);
-        b2b = roundMoney(nativePrice * ratio, country.decimals);
-        pcclm = Math.max(0, roundMoney(b2c - b2b, country.decimals));
-      }
-
-      const paramCount =
-        Number(it.totalParameterCount) ||
-        Number(it.includedTestCount) ||
-        Number(it.testCount) ||
-        1;
-      const fastLabel = it.isFasting ? 'Fasting Required' : 'Non-Fasting';
-      const tatText = formatTatHours(it.processTat) || String(it.tat || '').trim();
-      const sr = srCounter++;
-
-      if (isProfile) {
-        const pkgId = `GCC_PKG_${productId}`;
-        const pkg = {
-          id: pkgId,
-          productId,
-          sr,
-          code: rawCode,
-          displayCode: String(it.shortName || rawCode).trim(),
-          name: nameStr,
-          category: processedAt,
-          categoryCode: catCode || 'WELLNESS',
-          categoryName: catName || (catCode === 'AVM' ? 'AVM Profiles' : 'Wellness'),
-          productType: prodType,
-          processedAt,
-          labCode: it.labCode || 'AVM Labs',
-          isLPL: processedAt === 'LPL',
-          isFasting: Boolean(it.isFasting),
-          tat: tatText,
-          sample: fastLabel,
-          testCount: paramCount,
-          paramCount,
-          pricing: { b2b: b2b ?? b2c, b2c, margin: pcclm ?? 0 },
-          b2b,
-          b2c,
-          pcclm,
-          isLiveApi: true,
-          isNativeLocation: true,
-          locationId,
-        };
-        packages.push(pkg);
-        packageById[pkgId] = pkg;
-      } else {
-        const testCode = rawCode || `T${productId}`;
-        const t = {
-          sr,
-          productId,
-          code: testCode,
-          displayCode: String(it.shortName || testCode).trim(),
-          name: nameStr,
-          categoryCode: catCode || 'TESTS',
-          categoryName: catName || 'Tests',
-          productType: prodType,
-          processedAt,
-          labCode: it.labCode || 'AVM Labs',
-          isLPL: processedAt === 'LPL',
-          isFasting: Boolean(it.isFasting),
-          tat: tatText,
-          sample: fastLabel,
-          sampleId: it.isFasting ? 'fasting' : 'non-fasting',
-          paramCount,
-          b2b,
-          b2c,
-          pcclm,
-          isLiveApi: true,
-          isNativeLocation: true,
-          locationId,
-        };
-        tests.push(t);
-        if (!byCode[testCode]) byCode[testCode] = t;
-      }
-    });
-  }
-
-  // 2. Append remaining franchise B2B/B2C items (LPL, CRL, LCT) not already in the location list
-  if (franchiseData) {
-    (franchiseData.items || []).forEach((it, idx) => {
-      const p = it && it.product ? it.product : it || {};
-      const productId = Number(p.productId);
-      if (Number.isFinite(productId) && productId > 0 && seenProductIds.has(productId)) return;
-      if (Number.isFinite(productId) && productId > 0) seenProductIds.add(productId);
-
-      const catCode = String(p.categoryCode || '').toUpperCase();
-      const prodType = String(p.productType || 'TEST').toUpperCase();
-      const isProfile =
-        catCode === 'AVM' ||
-        catCode === 'WELLNESS' ||
-        PROFILE_TYPES.has(prodType) ||
-        Boolean(p.isProfile);
-
-      const processedAt = String(it.labMenu || (it.isOutLab ? 'CRL' : 'LPL')).toUpperCase();
-      const b2bInr = Number(it.b2BPrice) || 0;
-      const b2cInr = Number(it.b2CPrice) || 0;
-      const b2b = roundMoney(inrToLocal(b2bInr, country), country.decimals);
-      const b2c = roundMoney(inrToLocal(b2cInr, country), country.decimals);
-      const pcclm = Math.max(0, roundMoney(b2c - b2b, country.decimals));
-
-      const paramCount = Number(p.parametersCount?.total) || Number(p.testCount) || 1;
-      const rawCode = String(p.productCode || productId || `ITEM${idx + 1}`).trim();
-      const fastLabel = p.isFasting ? 'Fasting Required' : 'Non-Fasting';
-      const tatText = formatTatHours(p.processTat) || String(p.tat || '').trim();
-      const catName =
-        catCode === 'AVM'
-          ? 'AVM Profiles'
-          : catCode === 'WELLNESS'
-          ? 'Wellness'
-          : isProfile
-          ? 'Profiles'
-          : 'Tests';
-      const sr = srCounter++;
-
-      if (isProfile) {
-        const pkgId = `GCC_PKG_${productId}`;
-        const pkg = {
-          id: pkgId,
-          productId,
-          sr,
-          code: rawCode,
-          displayCode: rawCode,
-          name: String(p.productName || p.shortName || '').trim(),
-          category: processedAt,
-          categoryCode: catCode || 'WELLNESS',
-          categoryName: catName,
-          productType: prodType,
-          processedAt,
-          labCode: p.labCode || 'AVM Labs',
-          isLPL: processedAt === 'LPL',
-          isFasting: Boolean(p.isFasting),
-          tat: tatText,
-          sample: fastLabel,
-          testCount: paramCount,
-          paramCount,
-          pricing: { b2b, b2c, margin: pcclm },
-          b2b,
-          b2c,
-          pcclm,
-          b2bInr,
-          b2cInr,
-          pcclmInr: Math.max(0, b2cInr - b2bInr),
-          isLiveApi: true,
-          locationId,
-        };
-        packages.push(pkg);
-        packageById[pkgId] = pkg;
-      } else {
-        const testCode = rawCode || `T${productId}`;
-        const t = {
-          sr,
-          productId,
-          code: testCode,
-          displayCode: testCode,
-          name: String(p.productName || p.shortName || '').trim(),
-          categoryCode: catCode || 'TESTS',
-          categoryName: catName,
-          productType: prodType,
-          processedAt,
-          labCode: p.labCode || 'AVM Labs',
-          isLPL: processedAt === 'LPL',
-          isFasting: Boolean(p.isFasting),
-          tat: tatText,
-          sample: fastLabel,
-          sampleId: p.isFasting ? 'fasting' : 'non-fasting',
-          paramCount,
-          b2b,
-          b2c,
-          pcclm,
-          b2bInr,
-          b2cInr,
-          pcclmInr: Math.max(0, b2cInr - b2bInr),
-          isLiveApi: true,
-          locationId,
-        };
-        tests.push(t);
-        if (!byCode[testCode]) byCode[testCode] = t;
-      }
-    });
-  }
+    if (isProfile) {
+      const pkgId = `GCC_PKG_${productId}`;
+      const pkg = {
+        id: pkgId,
+        productId,
+        sr: idx + 1,
+        code: rawCode,
+        displayCode,
+        name: nameStr,
+        category: processedAt,
+        categoryCode: catCode || 'WELLNESS',
+        categoryName: catName || (catCode === 'AVM' ? 'AVM Profiles' : 'Wellness'),
+        productType: prodType,
+        processedAt,
+        labCode: it.labCode || 'AVM Labs',
+        isLPL: processedAt === 'LPL',
+        isFasting: Boolean(it.isFasting),
+        tat: tatText,
+        sample: fastLabel,
+        testCount: paramCount,
+        paramCount,
+        pricing: { b2b: price, b2c: price },
+        b2b: price,
+        b2c: price,
+        isLiveApi: true,
+        locationId,
+      };
+      packages.push(pkg);
+      packageById[pkgId] = pkg;
+    } else {
+      const testCode = rawCode || `T${productId}`;
+      const t = {
+        sr: idx + 1,
+        productId,
+        code: testCode,
+        displayCode,
+        name: nameStr,
+        categoryCode: catCode || 'TESTS',
+        categoryName: catName || 'Tests',
+        productType: prodType,
+        processedAt,
+        labCode: it.labCode || 'AVM Labs',
+        isLPL: processedAt === 'LPL',
+        isFasting: Boolean(it.isFasting),
+        tat: tatText,
+        sample: fastLabel,
+        sampleId: it.isFasting ? 'fasting' : 'non-fasting',
+        paramCount,
+        b2b: price,
+        b2c: price,
+        isLiveApi: true,
+        locationId,
+      };
+      tests.push(t);
+      if (!byCode[testCode]) byCode[testCode] = t;
+    }
+  });
 
   return {
     locationId,
     locationCode: country.locationCode,
     locationName: country.locationLabel,
-    currency: country.currency,
-    decimals: country.decimals,
-    categories: (fallbackLocationData && fallbackLocationData.categories) || (franchiseData && franchiseData.menus) || [],
+    currency: locationData.currencyCode || country.currency,
+    decimals: typeof locationData.decimalPoints === 'number' ? locationData.decimalPoints : country.decimals,
+    categories: locationData.categories || [],
     filters: (filtersData || []).filter((f) => f && f.name),
     tests,
     packages,
     byCode,
     packageById,
-    totalRecords: tests.length + packages.length,
+    totalRecords: locationData.totalRecords || (tests.length + packages.length),
     isLiveApi: true,
   };
 }

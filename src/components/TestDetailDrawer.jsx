@@ -190,10 +190,8 @@ export default function TestDetailDrawer() {
 
   const prep = detail?.preparation || detail?.instructions || '';
   const isFasting = detail ? Boolean(detail.isFasting) : Boolean(item?.isFasting);
-  const hasB2b = item?.b2b != null;
-  const b2bVal = hasB2b ? Number(item.b2b) || 0 : null;
-  const b2cVal = Number(item?.b2c) || (detail && typeof detail.price === 'number' ? detail.price : 0);
-  const pcclmVal = hasB2b ? Math.max(0, b2cVal - b2bVal) : null;
+  const priceVal = detail && typeof detail.price === 'number' && detail.price > 0 ? detail.price : Number(item?.b2c) || 0;
+  const currencyCode = detail?.currencyCode || country.currency;
 
   const toggleGroup = (id, currentlyOpen) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !currentlyOpen }));
@@ -328,22 +326,19 @@ export default function TestDetailDrawer() {
               )}
 
               <div className="td-drawer__pricing">
-                {hasB2b && (
+                {summary && (
                   <div className="td-drawer__price-row">
-                    <span>B2B</span>
-                    <strong>{money(b2bVal)}</strong>
+                    <span>Parameters</span>
+                    <strong>
+                      {summary.totalParameterCount ?? totalIncludedCount}
+                      {summary.profileCount > 0 ? ` (${summary.profileCount} profiles)` : ''}
+                    </strong>
                   </div>
                 )}
-                <div className="td-drawer__price-row">
-                  <span>{hasB2b ? 'B2C' : `Price (${country.currency})`}</span>
-                  <strong>{money(b2cVal)}</strong>
+                <div className="td-drawer__price-row td-drawer__price-row--margin">
+                  <span>Price ({currencyCode})</span>
+                  <strong>{money(priceVal)}</strong>
                 </div>
-                {hasB2b && (
-                  <div className="td-drawer__price-row td-drawer__price-row--margin">
-                    <span>PCCLM</span>
-                    <strong>+{money(pcclmVal)}</strong>
-                  </div>
-                )}
               </div>
 
               <button
