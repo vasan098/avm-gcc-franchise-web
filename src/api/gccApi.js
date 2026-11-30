@@ -1,5 +1,4 @@
 import { GCC_API_CONFIG } from '../config/countries';
-import { inrToLocal } from '../utils/formatters';
 
 const TOKEN_KEY = 'avm_dubai_guest_token_v1';
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -14,9 +13,8 @@ const groupIdsCache = new Map();
 const groupInflight = new Map();
 const filtersMemCache = new Map();
 const filtersInflight = new Map();
-
-let franchiseMemCache = null;
-let franchiseInflight = null;
+const franchiseMemCache = new Map();
+const franchiseInflight = new Map();
 
 function readSessionCache(key) {
   for (const store of [sessionStorage, localStorage]) {
@@ -143,52 +141,6 @@ async function authedGet(pathWithQuery, retryOn401 = true, retries429 = 3, retri
   return res.json();
 }
 
-export async function fetchPriceList({ locationId, pageSize = 500, productGroup = '', search = '' }) {
-  const isBaseCatalog = !productGroup && !search;
-  const cacheKey = isBaseCatalog ? `avm_gcc_pl_v1_${locationId}` : null;
-  if (cacheKey) {
-    const hit = readSessionCache(cacheKey);
-    if (hit) return hit;
-  }
-
-  const buildUrl = (pageNumber) => {
-    const params = new URLSearchParams();
-    params.set('LocationId', String(locationId));
-    params.set('PageSize', String(pageSize));
-    params.set('PageNumber', String(pageNumber));
-    if (productGroup) params.set('ProductGroup', productGroup);
-    if (search) params.set('Search', search);
-    return `${GCC_API_CONFIG.PRICE_LIST_PATH}?${params.toString()}`;
-  };
-
-  const first = await authedGet(buildUrl(1));
-  const data = first && first.data ? first.data : {};
-  const paged = data.items || {};
-  const allItems = Array.isArray(paged.items) ? paged.items.slice() : [];
-  const totalPages = Number(paged.totalPages) || 1;
-
-  if (totalPages > 1) {
-    const restPages = await Promise.all(
-      Array.from({ length: totalPages - 1 }, (_, i) => authedGet(buildUrl(i + 2)))
-    );
-    restPages.forEach((p) => {
-      const arr = p && p.data && p.data.items && p.data.items.items;
-      if (Array.isArray(arr)) allItems.push(...arr);
-    });
-  }
-
-  const result = {
-    locationId,
-    currencyCode: data.currencyCode || 'AED',
-    decimalPoints: typeof data.decimalPoints === 'number' ? data.decimalPoints : 2,
-    categories: Array.isArray(data.categories) ? data.categories : [],
-    items: allItems,
-    totalRecords: Number(paged.totalRecords) || allItems.length,
-  };
-  if (cacheKey && allItems.length > 0) writeSessionCache(cacheKey, result);
-  return result;
-}
-
 export async function fetchFilters(locationId) {
   const key = String(locationId);
   if (filtersMemCache.has(key)) return filtersMemCache.get(key);
@@ -217,14 +169,18 @@ export async function fetchFilters(locationId) {
   return p;
 }
 
-export async function fetchProductDetail(productId, locationId) {
-  const key = `${locationId}:${productId}`;
+export async function fetchProductDetail(productId, productCode = '') {
+  const key = `${productId || ''}:${productCode || ''}`;
   if (detailCache.has(key)) return detailCache.get(key);
   if (detailInflight.has(key)) return detailInflight.get(key);
 
-  const p = authedGet(`${GCC_API_CONFIG.PRICE_LIST_PATH}/${encodeURIComponent(productId)}?locationId=${encodeURIComponent(locationId)}`)
+  const params = new URLSearchParams();
+  if (productId) params.set('ProductId', String(productId));
+  else if (productCode) params.set('ProductCode', String(productCode));
+
+  const p = authedGet(`${GCC_API_CONFIG.FRANCHISE_DETAIL_PATH}?${params.toString()}`)
     .then((json) => {
-      const d = (json && json.data) || (json && (json.profiles || json.directTests || json.productId) ? json : null);
+      const d = (json && json.data) || (json && json.productId ? json : null);
       if (d) detailCache.set(key, d);
       return d;
     })
@@ -242,7 +198,8 @@ function compactFranchiseItem(it) {
     product: {
       productId: p.productId,
       productCode: p.productCode,
-      productName: p.productName || p.shortName || '',
+      shortName: p.shortName || '',
+      productName: p.productName || p.itemDesc || p.shortName || '',
       productType: p.productType,
       isProfile: Boolean(p.isProfile),
       categoryCode: p.categoryCode,
@@ -251,7 +208,8 @@ function compactFranchiseItem(it) {
       processTat: p.processTat,
       parametersCount: p.parametersCount ? { total: p.parametersCount.total || 0 } : undefined,
     },
-    labMenu: it.labMenu,
+    labMenu: it.labMenu || '',
+    isInHouse: Boolean(it.isInHouse),
     isOutLab: Boolean(it.isOutLab),
     b2BPrice: Number(it.b2BPrice) || 0,
     b2CPrice: Number(it.b2CPrice) || 0,
@@ -259,62 +217,76 @@ function compactFranchiseItem(it) {
   };
 }
 
-export async function fetchFranchisePriceList({ pageSize = 100, productGroup = '', search = '' } = {}) {
-  const isBaseCatalog = !productGroup && !search;
-  const cacheKey = isBaseCatalog ? 'avm_gcc_fr_pl_v2' : null;
+export async function fetchFranchisePriceList({
+  locationId,
+  pageSize = 500,
+  productGroup = '',
+  search = '',
+  labMenu = '',
+} = {}) {
+  const isBaseCatalog = !productGroup && !search && !labMenu;
+  const locKey = String(locationId || 'default');
+  const cacheKey = isBaseCatalog ? `avm_gcc_fr_pl_v3_${locKey}` : null;
+
   if (isBaseCatalog) {
-    if (franchiseMemCache) return franchiseMemCache;
+    if (franchiseMemCache.has(locKey)) return franchiseMemCache.get(locKey);
     const hit = readSessionCache(cacheKey);
     if (hit) {
-      franchiseMemCache = hit;
+      franchiseMemCache.set(locKey, hit);
       return hit;
     }
-    if (franchiseInflight) return franchiseInflight;
+    if (franchiseInflight.has(locKey)) return franchiseInflight.get(locKey);
   }
 
   const buildUrl = (pageNumber) => {
     const params = new URLSearchParams();
+    if (locationId != null) params.set('LocationId', String(locationId));
     params.set('PageSize', String(pageSize));
     params.set('PageNumber', String(pageNumber));
     if (productGroup) params.set('ProductGroup', productGroup);
     if (search) params.set('Search', search);
+    if (labMenu) params.set('LabMenu', labMenu);
     return `${GCC_API_CONFIG.FRANCHISE_PRICE_LIST_PATH}?${params.toString()}`;
   };
 
   const run = (async () => {
-    const first = await authedGet(buildUrl(1), true, 1, 0, 8000);
+    const first = await authedGet(buildUrl(1), true, 3, 1);
     const data = first && first.data ? first.data : {};
     const paged = data.items || {};
     const allItems = Array.isArray(paged.items) ? paged.items.map(compactFranchiseItem) : [];
     const totalPages = Number(paged.totalPages) || 1;
 
     if (totalPages > 1) {
-      for (let page = 2; page <= totalPages; page++) {
-        const p = await authedGet(buildUrl(page));
+      const restPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) => authedGet(buildUrl(i + 2)))
+      );
+      restPages.forEach((p) => {
         const arr = p && p.data && p.data.items && p.data.items.items;
         if (Array.isArray(arr)) allItems.push(...arr.map(compactFranchiseItem));
-      }
+      });
     }
 
     const result = {
-      currencyCode: data.currencyCode || 'INR',
+      locationId,
+      currencyCode: data.currencyCode || 'AED',
       decimalPoints: typeof data.decimalPoints === 'number' ? data.decimalPoints : 2,
       menus: Array.isArray(data.menus) ? data.menus : [],
       items: allItems,
       totalRecords: Number(paged.totalRecords) || allItems.length,
     };
     if (isBaseCatalog && allItems.length > 0) {
-      franchiseMemCache = result;
+      franchiseMemCache.set(locKey, result);
       writeSessionCache(cacheKey, result);
     }
     return result;
   })();
 
   if (isBaseCatalog) {
-    franchiseInflight = run.finally(() => {
-      franchiseInflight = null;
+    const wrapped = run.finally(() => {
+      franchiseInflight.delete(locKey);
     });
-    return franchiseInflight;
+    franchiseInflight.set(locKey, wrapped);
+    return wrapped;
   }
   return run;
 }
@@ -324,11 +296,11 @@ export async function fetchProductIdsForGroup(groupName, locationId) {
   if (groupIdsCache.has(key)) return groupIdsCache.get(key);
   if (groupInflight.has(key)) return groupInflight.get(key);
 
-  const p = fetchPriceList({ locationId, pageSize: 500, productGroup: groupName })
+  const p = fetchFranchisePriceList({ locationId, pageSize: 500, productGroup: groupName })
     .then((res) => {
       const idSet = new Set(
         (res.items || [])
-          .map((it) => Number(it.productId))
+          .map((it) => Number(it.product?.productId))
           .filter((id) => Number.isFinite(id) && id > 0)
       );
       groupIdsCache.set(key, idSet);
@@ -342,7 +314,7 @@ export async function fetchProductIdsForGroup(groupName, locationId) {
   return p;
 }
 
-const PROFILE_TYPES = new Set(['OFFER', 'PROFILE', 'PACKAGE', 'POP', 'PANEL']);
+const PROFILE_TYPES = new Set(['OFFER', 'PROFILE', 'PACKAGE', 'POP', 'PANEL', 'CUSTOM PROFILE', 'OTHER PROFILE']);
 
 function roundMoney(val, decimals) {
   const factor = Math.pow(10, typeof decimals === 'number' ? decimals : 2);
@@ -356,37 +328,63 @@ function formatTatHours(hrs) {
   return `${n} hrs`;
 }
 
+function resolveLabType(it, prod) {
+  const raw = String(it.labMenu || prod.labCode || '').trim().toUpperCase();
+  if (it.isOutLab || raw === 'OUTLAB' || raw === 'OST' || raw === 'OUTSOURCED') return 'OST';
+  if (raw === 'CRL') return 'CRL';
+  if (raw === 'LPL') return 'LPL';
+  return raw || 'LPL';
+}
+
+function formatCategoryName(catCode, isProfile) {
+  if (catCode === 'AVM') return 'AVM Profiles';
+  if (catCode === 'WELLNESS') return 'Wellness';
+  if (catCode === 'TESTS') return 'Tests';
+  return isProfile ? 'Profile' : 'Test';
+}
+
 export async function loadGccCatalog(country) {
   const locationId = country.locationId;
-  const [locationData, filtersData] = await Promise.all([
-    fetchPriceList({ locationId, pageSize: 500 }),
+  const [franchiseData, filtersData] = await Promise.all([
+    fetchFranchisePriceList({ locationId, pageSize: 500 }),
     fetchFilters(locationId).catch(() => []),
   ]);
+
+  const decimals =
+    typeof franchiseData.decimalPoints === 'number' ? franchiseData.decimalPoints : country.decimals;
 
   const tests = [];
   const packages = [];
   const byCode = {};
   const packageById = {};
 
-  (locationData.items || []).forEach((it, idx) => {
-    const productId = Number(it.productId);
-    const catCode = String(it.categoryCode || '').toUpperCase();
-    const catName = String(it.categoryName || '').trim();
-    const prodType = String(it.productType || 'TEST').toUpperCase();
-    const isProfile = catCode === 'AVM' || catCode === 'WELLNESS' || PROFILE_TYPES.has(prodType);
-    const processedAt = it.isLPL !== false ? 'LPL' : 'CRL';
-    const price = roundMoney(Number(it.price) || 0, country.decimals);
+  (franchiseData.items || []).forEach((it, idx) => {
+    const prod = it.product || {};
+    const productId = Number(prod.productId);
+    const catCode = String(prod.categoryCode || '').toUpperCase();
+    const prodType = String(prod.productType || 'TEST').toUpperCase();
+    const isProfile =
+      Boolean(prod.isProfile) || catCode === 'AVM' || catCode === 'WELLNESS' || PROFILE_TYPES.has(prodType);
+    const catName = formatCategoryName(catCode, isProfile);
+    const processedAt = resolveLabType(it, prod);
+    const isOutLab = processedAt === 'OST' || Boolean(it.isOutLab);
 
-    const rawCode = String(it.productCode || it.shortName || productId || `ITEM${idx + 1}`).trim();
-    const displayCode = String(it.shortName || rawCode).trim();
-    const nameStr = String(it.productName || it.itemDesc || '').trim();
-    const paramCount =
-      Number(it.totalParameterCount) ||
-      Number(it.includedTestCount) ||
-      Number(it.testCount) ||
-      1;
-    const fastLabel = it.isFasting ? 'Fasting Required' : 'Non-Fasting';
-    const tatText = formatTatHours(it.processTat) || String(it.tat || '').trim();
+    const b2b = roundMoney(Number(it.b2BPrice) || 0, decimals);
+    const b2c = roundMoney(Number(it.b2CPrice) || 0, decimals);
+    const pcclm = roundMoney(Number(it.pcclm) || 0, decimals);
+
+    const rawCode = String(prod.productCode || prod.shortName || productId || `ITEM${idx + 1}`).trim();
+    const displayCode = String(prod.shortName || rawCode).trim();
+    const nameStr = String(prod.productName || '').trim();
+    const paramCount = Number(prod.parametersCount?.total) || 1;
+    const fastLabel = prod.isFasting ? 'Fasting Required' : 'Non-Fasting';
+    const tatText = formatTatHours(prod.processTat);
+    const labLabel =
+      processedAt === 'OST'
+        ? 'Outsourced Lab (OST)'
+        : processedAt === 'CRL'
+        ? 'Central Reference Lab (CRL)'
+        : 'Local Processing Lab (LPL)';
 
     if (isProfile) {
       const pkgId = `GCC_PKG_${productId}`;
@@ -399,19 +397,22 @@ export async function loadGccCatalog(country) {
         name: nameStr,
         category: processedAt,
         categoryCode: catCode || 'WELLNESS',
-        categoryName: catName || (catCode === 'AVM' ? 'AVM Profiles' : 'Wellness'),
+        categoryName: catName,
         productType: prodType,
         processedAt,
-        labCode: it.labCode || 'AVM Labs',
+        labCode: prod.labCode || processedAt,
+        labLabel,
         isLPL: processedAt === 'LPL',
-        isFasting: Boolean(it.isFasting),
+        isOutLab,
+        isFasting: Boolean(prod.isFasting),
         tat: tatText,
         sample: fastLabel,
         testCount: paramCount,
         paramCount,
-        pricing: { b2b: price, b2c: price },
-        b2b: price,
-        b2c: price,
+        pricing: { b2b, b2c, pcclm },
+        b2b,
+        b2c,
+        pcclm,
         isLiveApi: true,
         locationId,
       };
@@ -426,18 +427,21 @@ export async function loadGccCatalog(country) {
         displayCode,
         name: nameStr,
         categoryCode: catCode || 'TESTS',
-        categoryName: catName || 'Tests',
+        categoryName: catName,
         productType: prodType,
         processedAt,
-        labCode: it.labCode || 'AVM Labs',
+        labCode: prod.labCode || processedAt,
+        labLabel,
         isLPL: processedAt === 'LPL',
-        isFasting: Boolean(it.isFasting),
+        isOutLab,
+        isFasting: Boolean(prod.isFasting),
         tat: tatText,
         sample: fastLabel,
-        sampleId: it.isFasting ? 'fasting' : 'non-fasting',
+        sampleId: prod.isFasting ? 'fasting' : 'non-fasting',
         paramCount,
-        b2b: price,
-        b2c: price,
+        b2b,
+        b2c,
+        pcclm,
         isLiveApi: true,
         locationId,
       };
@@ -450,15 +454,15 @@ export async function loadGccCatalog(country) {
     locationId,
     locationCode: country.locationCode,
     locationName: country.locationLabel,
-    currency: locationData.currencyCode || country.currency,
-    decimals: typeof locationData.decimalPoints === 'number' ? locationData.decimalPoints : country.decimals,
-    categories: locationData.categories || [],
+    currency: franchiseData.currencyCode || country.currency,
+    decimals,
+    menus: franchiseData.menus || [],
     filters: (filtersData || []).filter((f) => f && f.name),
     tests,
     packages,
     byCode,
     packageById,
-    totalRecords: locationData.totalRecords || (tests.length + packages.length),
+    totalRecords: franchiseData.totalRecords || (tests.length + packages.length),
     isLiveApi: true,
   };
 }

@@ -30,6 +30,8 @@ export default function FiltersDrawer() {
     catalog,
     filtersOpen,
     setFiltersOpen,
+    labFilter,
+    setLabFilter,
     selectedGroups,
     setSelectedGroups,
     selectedPriceBands,
@@ -61,7 +63,17 @@ export default function FiltersDrawer() {
 
   const priceBands = getPriceBands(country);
   const filters = catalog?.filters || [];
-  const totalSelected = selectedGroups.length + selectedPriceBands.length + selectedFasting.length;
+  const totalSelected =
+    (labFilter !== 'ALL' ? 1 : 0) +
+    selectedGroups.length +
+    selectedPriceBands.length +
+    selectedFasting.length;
+
+  const labOptions = [
+    { id: 'LPL', label: 'LPL — Local Lab' },
+    { id: 'CRL', label: 'CRL — Reference Lab' },
+    { id: 'OST', label: 'OST — Outsourced Lab' },
+  ];
 
   const visibleGroups = useMemo(() => {
     const q = groupQuery.trim().toLowerCase();
@@ -101,6 +113,44 @@ export default function FiltersDrawer() {
         </div>
 
         <div className="cart-body filters-drawer__body">
+          <div className="filter-group">
+            <div className="filter-group__head">
+              <p className="filter-group__label">Processing Lab</p>
+              {labFilter !== 'ALL' && (
+                <button
+                  type="button"
+                  className="filter-group__clear"
+                  onClick={() => {
+                    setLabFilter('ALL');
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear (1)
+                </button>
+              )}
+            </div>
+            <div className="rl-filters">
+              {labOptions.map((opt) => {
+                const active = labFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`filter-chip${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setLabFilter(active ? 'ALL' : opt.id);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="filter-group">
             <div className="filter-group__head">
               <p className="filter-group__label">

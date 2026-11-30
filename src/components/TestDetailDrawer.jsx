@@ -3,7 +3,12 @@ import { fetchProductDetail } from '../api/gccApi';
 import { useApp } from '../context/AppContext';
 
 function formatTat(detail, item) {
-  const hrs = detail && detail.processTat != null ? Number(detail.processTat) : 0;
+  const hrs =
+    detail && detail.processTatHours != null
+      ? Number(detail.processTatHours)
+      : detail && detail.processTat != null
+      ? Number(detail.processTat)
+      : 0;
   if (Number.isFinite(hrs) && hrs > 0) {
     return hrs >= 48 && hrs % 24 === 0 ? `${hrs / 24} days` : `${hrs} hrs`;
   }
@@ -76,7 +81,7 @@ export default function TestDetailDrawer() {
   }, [isOpen, closeDetail]);
 
   useEffect(() => {
-    if (!item?.productId) {
+    if (!item?.productId && !item?.code) {
       setDetail(null);
       setError(null);
       return;
@@ -87,7 +92,7 @@ export default function TestDetailDrawer() {
     setDetail(null);
     setOpenGroups({});
 
-    fetchProductDetail(item.productId, country.locationId)
+    fetchProductDetail(item.productId, item.code)
       .then((d) => {
         if (!cancelled) {
           setDetail(d);
@@ -104,7 +109,7 @@ export default function TestDetailDrawer() {
     return () => {
       cancelled = true;
     };
-  }, [item?.productId, country.locationId]);
+  }, [item?.productId, item?.code]);
 
   const isAdded = item
     ? isProfile
@@ -188,10 +193,27 @@ export default function TestDetailDrawer() {
     return item?.testCount || item?.paramCount || 1;
   }, [summary, accordionGroups, item]);
 
-  const prep = detail?.preparation || detail?.instructions || '';
+  const prep = detail?.patientPreparation || detail?.preparation || detail?.instructions || '';
   const isFasting = detail ? Boolean(detail.isFasting) : Boolean(item?.isFasting);
-  const priceVal = detail && typeof detail.price === 'number' && detail.price > 0 ? detail.price : Number(item?.b2c) || 0;
-  const currencyCode = detail?.currencyCode || country.currency;
+  const b2bVal = Number(item?.b2b) || 0;
+  const b2cVal = Number(item?.b2c) || 0;
+  const pcclmVal = Number(item?.pcclm) || 0;
+
+  const clinicalSpecs = useMemo(() => {
+    if (!detail) return [];
+    const rows = [
+      { label: 'Department', value: detail.department },
+      { label: 'Technology', value: detail.technology },
+      { label: 'Specialty', value: detail.specialty },
+      { label: 'Specimen Volume', value: detail.specimenVolume },
+      { label: 'Container', value: detail.sampleContainer },
+      { label: 'Storage / Temp', value: detail.shippingStorageTemperature },
+      { label: 'Stability', value: detail.specimenStability },
+      { label: 'Test Schedule', value: detail.testSchedule || detail.testScheduleDays },
+      { label: 'Reported On', value: detail.reportedOn },
+    ];
+    return rows.filter((r) => typeof r.value === 'string' && r.value.trim().length > 0);
+  }, [detail]);
 
   const toggleGroup = (id, currentlyOpen) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !currentlyOpen }));
@@ -258,7 +280,42 @@ export default function TestDetailDrawer() {
                 <>
                   {prep && (
                     <div className="td-drawer__prep">
-                      <strong>Preparation:</strong> {prep}
+                      <strong>Patient Preparation:</strong> {prep}
+                    </div>
+                  )}
+
+                  {detail.specimenPreparation && (
+                    <div className="td-drawer__prep">
+                      <strong>Specimen Preparation:</strong> {detail.specimenPreparation}
+                    </div>
+                  )}
+
+                  {clinicalSpecs.length > 0 && (
+                    <div className="td-drawer__specs">
+                      {clinicalSpecs.map((spec) => (
+                        <div className="td-drawer__spec-row" key={spec.label}>
+                          <span>{spec.label}</span>
+                          <strong>{spec.value}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {detail.clinicalUtility && (
+                    <div className="td-drawer__empty-params">
+                      <strong>Clinical Utility:</strong> {detail.clinicalUtility}
+                    </div>
+                  )}
+
+                  {detail.packageInformation && (
+                    <div className="td-drawer__empty-params">
+                      <strong>Package Information:</strong> {detail.packageInformation}
+                    </div>
+                  )}
+
+                  {detail.remarks && (
+                    <div className="td-drawer__empty-params">
+                      <strong>Remarks:</strong> {detail.remarks}
                     </div>
                   )}
 
@@ -335,9 +392,17 @@ export default function TestDetailDrawer() {
                     </strong>
                   </div>
                 )}
+                <div className="td-drawer__price-row">
+                  <span>B2B ({country.currency})</span>
+                  <strong>{money(b2bVal, false)}</strong>
+                </div>
+                <div className="td-drawer__price-row">
+                  <span>B2C ({country.currency})</span>
+                  <strong>{money(b2cVal, false)}</strong>
+                </div>
                 <div className="td-drawer__price-row td-drawer__price-row--margin">
-                  <span>Price ({currencyCode})</span>
-                  <strong>{money(priceVal)}</strong>
+                  <span>PCCLM ({country.currency})</span>
+                  <strong>{money(pcclmVal, false)}</strong>
                 </div>
               </div>
 

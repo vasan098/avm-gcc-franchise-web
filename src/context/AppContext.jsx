@@ -36,8 +36,8 @@ export function AppProvider({ children }) {
   const [reloadNonce, setReloadNonce] = useState(0);
 
   // Rate Card filter & view state
-  const [labFilter, setLabFilter] = useState('ALL'); // 'ALL' | 'AVM' | 'WELLNESS' | 'TESTS'
-  const [viewMode, setViewMode] = useState('profiles'); // 'all' | 'tests' | 'profiles'
+  const [labFilter, setLabFilter] = useState('ALL'); // 'ALL' | 'LPL' | 'CRL' | 'OST'
+  const [viewMode, setViewMode] = useState('all'); // 'all' | 'tests' | 'profiles'
   const [searchTerm, setSearchTerm] = useState('');
   const [sortMode, setSortMode] = useState('sr');
   const [pageSize, setPageSize] = useState(25);

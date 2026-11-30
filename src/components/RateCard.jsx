@@ -43,11 +43,17 @@ export default function RateCard() {
   const priceBands = useMemo(() => getPriceBands(country), [country]);
 
   const counts = useMemo(() => {
-    if (!catalog) return { all: 0, avm: 0, wellness: 0, tests: 0 };
-    const avm = catalog.packages.filter((p) => p.categoryCode === 'AVM').length;
-    const wellness = catalog.packages.filter((p) => p.categoryCode !== 'AVM').length;
-    const tests = catalog.tests.length;
-    return { all: avm + wellness + tests, avm, wellness, tests };
+    if (!catalog) return { all: 0, lpl: 0, crl: 0, ost: 0 };
+    const allItems = [...catalog.packages, ...catalog.tests];
+    let lpl = 0;
+    let crl = 0;
+    let ost = 0;
+    allItems.forEach((it) => {
+      if (it.processedAt === 'CRL') crl += 1;
+      else if (it.processedAt === 'OST') ost += 1;
+      else lpl += 1;
+    });
+    return { all: allItems.length, lpl, crl, ost };
   }, [catalog]);
 
   const filteredItems = useMemo(() => {
@@ -67,10 +73,8 @@ export default function RateCard() {
     const q = searchTerm.trim().toLowerCase();
 
     const matched = base.filter((item) => {
-      if (labFilter !== 'ALL') {
-        if (labFilter === 'AVM' && item.categoryCode !== 'AVM') return false;
-        if (labFilter === 'WELLNESS' && (!item.isProfile || item.categoryCode === 'AVM')) return false;
-        if (labFilter === 'TESTS' && item.isProfile) return false;
+      if (labFilter !== 'ALL' && item.processedAt !== labFilter) {
+        return false;
       }
 
       if (selectedGroups.length > 0 && groupProductIds) {
@@ -104,6 +108,8 @@ export default function RateCard() {
           item.categoryCode,
           item.processedAt,
           item.labCode,
+          item.labLabel,
+          item.isOutLab ? 'outlab outsourced ost' : '',
         ]
           .filter(Boolean)
           .join(' ')
@@ -146,19 +152,14 @@ export default function RateCard() {
 
   const activeFilterCount = selectedGroups.length + selectedPriceBands.length + selectedFasting.length;
 
-  const handleLabClick = (cat) => {
-    setLabFilter(cat);
+  const handleLabClick = (lab) => {
+    setLabFilter(lab);
     setCurrentPage(1);
-    if (cat === 'TESTS') setViewMode('tests');
-    else if (cat === 'AVM' || cat === 'WELLNESS') setViewMode('profiles');
-    else setViewMode('all');
   };
 
   const handleViewClick = (view) => {
     setViewMode(view);
     setCurrentPage(1);
-    if (view === 'profiles' && labFilter === 'TESTS') setLabFilter('ALL');
-    if (view === 'tests' && (labFilter === 'AVM' || labFilter === 'WELLNESS')) setLabFilter('ALL');
   };
 
   return (
@@ -178,7 +179,7 @@ export default function RateCard() {
             <div className="rl-card-container">
               <div className="rl-controls">
                 <div className="rl-controls__nav">
-                  <div className="rl-lab-toggle" role="group" aria-label="Filter by catalog category">
+                  <div className="rl-lab-toggle" role="group" aria-label="Filter by processing lab">
                     <button
                       type="button"
                       className={`rl-lab-toggle__btn rl-lab-toggle__btn--all${labFilter === 'ALL' ? ' active' : ''}`}
@@ -189,27 +190,27 @@ export default function RateCard() {
                     </button>
                     <button
                       type="button"
-                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--lpl${labFilter === 'AVM' ? ' active' : ''}`}
-                      aria-pressed={labFilter === 'AVM'}
-                      onClick={() => handleLabClick('AVM')}
+                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--lpl${labFilter === 'LPL' ? ' active' : ''}`}
+                      aria-pressed={labFilter === 'LPL'}
+                      onClick={() => handleLabClick('LPL')}
                     >
-                      <span>AVM ({counts.avm})</span>
+                      <span>LPL ({counts.lpl})</span>
                     </button>
                     <button
                       type="button"
-                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--crl${labFilter === 'WELLNESS' ? ' active' : ''}`}
-                      aria-pressed={labFilter === 'WELLNESS'}
-                      onClick={() => handleLabClick('WELLNESS')}
+                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--crl${labFilter === 'CRL' ? ' active' : ''}`}
+                      aria-pressed={labFilter === 'CRL'}
+                      onClick={() => handleLabClick('CRL')}
                     >
-                      <span>Wellness ({counts.wellness})</span>
+                      <span>CRL ({counts.crl})</span>
                     </button>
                     <button
                       type="button"
-                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--lct${labFilter === 'TESTS' ? ' active' : ''}`}
-                      aria-pressed={labFilter === 'TESTS'}
-                      onClick={() => handleLabClick('TESTS')}
+                      className={`rl-lab-toggle__btn rl-lab-toggle__btn--lct${labFilter === 'OST' ? ' active' : ''}`}
+                      aria-pressed={labFilter === 'OST'}
+                      onClick={() => handleLabClick('OST')}
                     >
-                      <span>Tests ({counts.tests})</span>
+                      <span>OST ({counts.ost})</span>
                     </button>
                   </div>
 
@@ -397,7 +398,7 @@ export default function RateCard() {
             </div>
           </div>
 
-          <div className="rl-table rl-table--native">
+          <div className="rl-table rl-table--full">
             <div className="rl-head">
               <span>Test / Profile</span>
               <span>Code</span>
@@ -405,7 +406,9 @@ export default function RateCard() {
               <span className="col-fast">Fasting</span>
               <span className="col-tat">TAT</span>
               <span>Lab</span>
-              <span>Price ({country.currency})</span>
+              <span>B2B</span>
+              <span>B2C</span>
+              <span>PCCLM</span>
               <span />
             </div>
 
@@ -493,16 +496,32 @@ export default function RateCard() {
                       <div className="cell-lab-wrap">
                         <span className="mobile-label">Lab</span>
                         <span
-                          className={`cell-lab ${item.processedAt === 'CRL' ? 'cell-lab--crl' : item.processedAt === 'LCT' ? 'cell-lab--lct' : 'cell-lab--lpl'}`}
-                          title={item.labCode}
+                          className={`cell-lab ${
+                            item.processedAt === 'CRL'
+                              ? 'cell-lab--crl'
+                              : item.processedAt === 'OST'
+                              ? 'cell-lab--ost cell-lab--lct'
+                              : 'cell-lab--lpl'
+                          }`}
+                          title={item.labLabel || item.labCode}
                         >
                           {item.processedAt}
                         </span>
                       </div>
 
+                      <div className="cell-price">
+                        <span className="mobile-label">B2B</span>
+                        {money(item.b2b, false)}
+                      </div>
+
+                      <div className="cell-price is-b2c">
+                        <span className="mobile-label">B2C</span>
+                        {money(item.b2c, false)}
+                      </div>
+
                       <div className="cell-margin-wrap">
-                        <span className="mobile-label">Price ({country.currency})</span>
-                        <span className="cell-margin">{money(item.b2c)}</span>
+                        <span className="mobile-label">PCCLM</span>
+                        <span className="cell-margin">{money(item.pcclm, false)}</span>
                       </div>
 
                       <div className="cell-action" onClick={(e) => e.stopPropagation()}>

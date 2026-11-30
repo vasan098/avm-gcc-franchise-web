@@ -134,8 +134,8 @@ export const ALIASES = {
 export const GCC_API_CONFIG = {
   BASE_URL: '',
   LOGIN_PATH: '/api/v1/auth/guest/login',
-  PRICE_LIST_PATH: '/api/v1/price-list',
   FRANCHISE_PRICE_LIST_PATH: '/api/v1/franchise/price-list',
+  FRANCHISE_DETAIL_PATH: '/api/v1/franchise/price-list/detail',
   FILTERS_PATH: '/api/v1/price-list/filters',
   GUEST_USER: 'AVMB2CIND',
   GUEST_PASS: '@*&^RFD@34$R#$%@GV',

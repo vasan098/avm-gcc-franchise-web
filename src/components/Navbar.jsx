@@ -103,7 +103,7 @@ export default function Navbar() {
                   const c = COUNTRIES[key];
                   return (
                     <option key={key} value={key}>
-                      {c.short.split(' · ')[0]} · {c.currency}
+                      {c.short.split(' · ')[0]} · {c.locationCode} · {c.currency}
                     </option>
                   );
                 })}

@@ -18,57 +18,62 @@ export default function HomePage() {
   } = useApp();
 
   const stats = useMemo(() => {
-    if (!catalog) return { avm: '—', wellness: '—', tests: '—', totalProfiles: '—', total: '—' };
-    const avm = catalog.packages.filter((p) => p.categoryCode === 'AVM').length;
-    const wellness = catalog.packages.filter((p) => p.categoryCode !== 'AVM').length;
-    const tests = catalog.tests.length;
+    if (!catalog) return { lpl: '—', crl: '—', ost: '—', tests: '—', totalProfiles: '—', total: '—' };
+    const allItems = [...catalog.packages, ...catalog.tests];
+    let lpl = 0;
+    let crl = 0;
+    let ost = 0;
+    allItems.forEach((it) => {
+      if (it.processedAt === 'CRL') crl += 1;
+      else if (it.processedAt === 'OST') ost += 1;
+      else lpl += 1;
+    });
     return {
-      avm,
-      wellness,
-      tests,
+      lpl,
+      crl,
+      ost,
+      tests: catalog.tests.length,
       totalProfiles: catalog.packages.length,
-      total: catalog.packages.length + tests,
+      total: allItems.length,
     };
   }, [catalog]);
 
-  const jumpToCategory = (cat) => (e) => {
+  const jumpToCategory = (lab) => (e) => {
     e.preventDefault();
-    setLabFilter(cat);
+    setLabFilter(lab);
+    setViewMode('all');
     setCurrentPage(1);
-    if (cat === 'TESTS') setViewMode('tests');
-    else if (cat === 'AVM' || cat === 'WELLNESS') setViewMode('profiles');
-    else setViewMode('all');
     const el = document.getElementById('ratelist');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   const tierCards = [
     {
-      lab: 'AVM',
+      lab: 'LPL',
       cls: 'ax-tier-tile--lpl',
-      code: 'AVM · PROFILES',
-      name: 'AVM Profiles',
-      meta: 'Signature diabetic & comprehensive panels',
-      primary: stats.avm,
-      primaryLbl: 'Profiles',
+      code: 'LPL · LOCAL LAB',
+      name: 'Local Processing Lab',
+      meta: 'Routine chemistry, hematology & same-day panels',
+      primary: stats.lpl,
+      primaryLbl: 'Tests & Profiles',
     },
     {
-      lab: 'WELLNESS',
+      lab: 'CRL',
       cls: 'ax-tier-tile--crl',
-      code: 'WELLNESS · PROFILES',
-      name: 'Wellness Profiles',
-      meta: 'Preventive, organ & lifestyle packages',
-      primary: stats.wellness,
-      primaryLbl: 'Profiles',
+      code: 'CRL · REFERENCE LAB',
+      name: 'Central Reference Lab',
+      meta: 'Specialised immunoassays, molecular & wellness panels',
+      primary: stats.crl,
+      primaryLbl: 'Tests & Profiles',
     },
     {
-      lab: 'TESTS',
+      lab: 'OST',
       cls: 'ax-tier-tile--lct',
-      code: 'TESTS · INDIVIDUAL',
-      name: 'Individual Tests',
-      meta: 'Standalone biomarkers, CBC & components',
-      primary: stats.tests,
-      primaryLbl: 'Tests',
+      code: 'OST · OUTSOURCED LAB',
+      name: 'Outsourced Specialty Lab',
+      meta: 'Super-specialty, esoteric & partner reference tests',
+      primary: stats.ost,
+      primaryLbl: 'Tests & Profiles',
     },
   ];
 
@@ -139,7 +144,7 @@ export default function HomePage() {
                         {c.flag}
                       </span>
                       <span>
-                        <span className="ax-market-row__name">{c.locationLabel}</span>
+                        <span className="ax-market-row__name">{c.locationLabel} · {c.locationCode}</span>
                         <span className="ax-market-row__cities">{c.subtitle}</span>
                       </span>
                       <span className="ax-market-row__cur">{c.currency}</span>
