@@ -34,8 +34,16 @@ export default function FiltersDrawer() {
     setLabFilter,
     selectedGroups,
     setSelectedGroups,
+    selectedSampleTypes,
+    setSelectedSampleTypes,
+    selectedTechnologies,
+    setSelectedTechnologies,
     selectedPriceBands,
     setSelectedPriceBands,
+    minPrice,
+    setMinPrice,
+    maxPrice,
+    setMaxPrice,
     selectedFasting,
     setSelectedFasting,
     setCurrentPage,
@@ -43,10 +51,12 @@ export default function FiltersDrawer() {
   } = useApp();
 
   const [groupQuery, setGroupQuery] = useState('');
+  const [techQuery, setTechQuery] = useState('');
 
   useEffect(() => {
     if (!filtersOpen) {
       setGroupQuery('');
+      setTechQuery('');
       return;
     }
     const onKey = (e) => {
@@ -63,17 +73,48 @@ export default function FiltersDrawer() {
 
   const priceBands = getPriceBands(country);
   const filters = catalog?.filters || [];
+  const hasCustomPrice = minPrice !== '' || maxPrice !== '';
   const totalSelected =
     (labFilter !== 'ALL' ? 1 : 0) +
+    selectedSampleTypes.length +
+    selectedTechnologies.length +
     selectedGroups.length +
     selectedPriceBands.length +
+    (hasCustomPrice ? 1 : 0) +
     selectedFasting.length;
 
   const labOptions = [
     { id: 'LPL', label: 'LPL — Local Lab' },
-    { id: 'CRL', label: 'CRL — Reference Lab' },
+    { id: 'CRL', label: 'CRL — Reference Lab (LPL + CRL)' },
     { id: 'OST', label: 'OST — Outsourced Lab' },
   ];
+
+  const { sampleTypeOptions, technologyOptions } = useMemo(() => {
+    if (!catalog) return { sampleTypeOptions: [], technologyOptions: [] };
+    const sampleMap = new Map();
+    const techMap = new Map();
+    const allItems = [...(catalog.packages || []), ...(catalog.tests || [])];
+    allItems.forEach((it) => {
+      const st = String(it.sampleType || '').trim();
+      if (st) sampleMap.set(st, (sampleMap.get(st) || 0) + 1);
+      const tech = String(it.technology || '').trim();
+      if (tech) techMap.set(tech, (techMap.get(tech) || 0) + 1);
+    });
+    const toSorted = (m) =>
+      [...m.entries()]
+        .map(([name, count]) => ({ id: name, label: name, count }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    return {
+      sampleTypeOptions: toSorted(sampleMap),
+      technologyOptions: toSorted(techMap),
+    };
+  }, [catalog]);
+
+  const visibleTechs = useMemo(() => {
+    const q = techQuery.trim().toLowerCase();
+    if (!q) return technologyOptions;
+    return technologyOptions.filter((t) => t.label.toLowerCase().includes(q));
+  }, [technologyOptions, techQuery]);
 
   const visibleGroups = useMemo(() => {
     const q = groupQuery.trim().toLowerCase();
@@ -98,7 +139,7 @@ export default function FiltersDrawer() {
             <div>
               <h3>Filter Tests &amp; Profiles</h3>
               <p className="sub">
-                Filter by health group, price ({country.currency}) or fasting
+                Filter by sample type, technology, fasting, price ({country.currency}) or lab
               </p>
             </div>
           </div>
@@ -115,7 +156,7 @@ export default function FiltersDrawer() {
         <div className="cart-body filters-drawer__body">
           <div className="filter-group">
             <div className="filter-group__head">
-              <p className="filter-group__label">Processing Lab</p>
+              <p className="filter-group__label">Processed At</p>
               {labFilter !== 'ALL' && (
                 <button
                   type="button"
@@ -145,6 +186,220 @@ export default function FiltersDrawer() {
                   >
                     {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
                     <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <div className="filter-group__head">
+              <p className="filter-group__label">
+                Sample Type
+                <span className="filter-group__total">{sampleTypeOptions.length}</span>
+              </p>
+              {selectedSampleTypes.length > 0 && (
+                <button
+                  type="button"
+                  className="filter-group__clear"
+                  onClick={() => {
+                    setSelectedSampleTypes([]);
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear ({selectedSampleTypes.length})
+                </button>
+              )}
+            </div>
+            <div className="rl-filters rl-filters--scrollable">
+              {sampleTypeOptions.map((opt) => {
+                const active = selectedSampleTypes.includes(opt.id);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`filter-chip${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleIn(selectedSampleTypes, setSelectedSampleTypes, opt.id)}
+                  >
+                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
+                    <span>{opt.label}</span>
+                    <small className="filter-chip__count">{opt.count}</small>
+                  </button>
+                );
+              })}
+              {!sampleTypeOptions.length && (
+                <span className="filter-empty">Loading sample types…</span>
+              )}
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <div className="filter-group__head">
+              <p className="filter-group__label">
+                Technology
+                <span className="filter-group__total">{technologyOptions.length}</span>
+              </p>
+              {selectedTechnologies.length > 0 && (
+                <button
+                  type="button"
+                  className="filter-group__clear"
+                  onClick={() => {
+                    setSelectedTechnologies([]);
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear ({selectedTechnologies.length})
+                </button>
+              )}
+            </div>
+            {technologyOptions.length > 8 && (
+              <div className="filter-search">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  value={techQuery}
+                  onChange={(e) => setTechQuery(e.target.value)}
+                  placeholder="Search technology…"
+                  aria-label="Search technologies"
+                />
+                {techQuery && (
+                  <button
+                    type="button"
+                    className="filter-search__clear"
+                    aria-label="Clear search"
+                    onClick={() => setTechQuery('')}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="rl-filters rl-filters--scrollable">
+              {visibleTechs.map((opt) => {
+                const active = selectedTechnologies.includes(opt.id);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`filter-chip${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleIn(selectedTechnologies, setSelectedTechnologies, opt.id)}
+                  >
+                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
+                    <span>{opt.label}</span>
+                    <small className="filter-chip__count">{opt.count}</small>
+                  </button>
+                );
+              })}
+              {!technologyOptions.length && (
+                <span className="filter-empty">Loading technologies…</span>
+              )}
+              {technologyOptions.length > 0 && visibleTechs.length === 0 && (
+                <span className="filter-empty">No technologies match “{techQuery}”.</span>
+              )}
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <div className="filter-group__head">
+              <p className="filter-group__label">Fasting Requirement</p>
+              {selectedFasting.length > 0 && (
+                <button
+                  type="button"
+                  className="filter-group__clear"
+                  onClick={() => {
+                    setSelectedFasting([]);
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear ({selectedFasting.length})
+                </button>
+              )}
+            </div>
+            <div className="rl-filters rl-filters--grid-2">
+              {[
+                { id: 'fasting', label: 'Fasting Required' },
+                { id: 'non-fasting', label: 'Non-Fasting' },
+              ].map((opt) => {
+                const active = selectedFasting.includes(opt.id);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`filter-chip filter-chip--block${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleIn(selectedFasting, setSelectedFasting, opt.id)}
+                  >
+                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <div className="filter-group__head">
+              <p className="filter-group__label">Price Range ({country.currency})</p>
+              {(selectedPriceBands.length > 0 || hasCustomPrice) && (
+                <button
+                  type="button"
+                  className="filter-group__clear"
+                  onClick={() => {
+                    setSelectedPriceBands([]);
+                    setMinPrice('');
+                    setMaxPrice('');
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="filter-price-inputs">
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={`Min (${country.currency})`}
+                value={minPrice}
+                onChange={(e) => {
+                  setMinPrice(e.target.value);
+                  setCurrentPage(1);
+                }}
+                aria-label="Minimum price"
+              />
+              <span className="filter-price-inputs__sep">–</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={`Max (${country.currency})`}
+                value={maxPrice}
+                onChange={(e) => {
+                  setMaxPrice(e.target.value);
+                  setCurrentPage(1);
+                }}
+                aria-label="Maximum price"
+              />
+            </div>
+            <div className="rl-filters rl-filters--grid-2">
+              {priceBands.map((band) => {
+                const active = selectedPriceBands.includes(band.id);
+                return (
+                  <button
+                    key={band.id}
+                    type="button"
+                    className={`filter-chip filter-chip--block${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleIn(selectedPriceBands, setSelectedPriceBands, band.id)}
+                  >
+                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
+                    <span>{band.label}</span>
                   </button>
                 );
               })}
@@ -222,79 +477,6 @@ export default function FiltersDrawer() {
               {filters.length > 0 && visibleGroups.length === 0 && (
                 <span className="filter-empty">No groups match “{groupQuery}”.</span>
               )}
-            </div>
-          </div>
-
-          <div className="filter-group">
-            <div className="filter-group__head">
-              <p className="filter-group__label">Price Band ({country.currency})</p>
-              {selectedPriceBands.length > 0 && (
-                <button
-                  type="button"
-                  className="filter-group__clear"
-                  onClick={() => {
-                    setSelectedPriceBands([]);
-                    setCurrentPage(1);
-                  }}
-                >
-                  Clear ({selectedPriceBands.length})
-                </button>
-              )}
-            </div>
-            <div className="rl-filters rl-filters--grid-2">
-              {priceBands.map((band) => {
-                const active = selectedPriceBands.includes(band.id);
-                return (
-                  <button
-                    key={band.id}
-                    type="button"
-                    className={`filter-chip filter-chip--block${active ? ' active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => toggleIn(selectedPriceBands, setSelectedPriceBands, band.id)}
-                  >
-                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
-                    <span>{band.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="filter-group">
-            <div className="filter-group__head">
-              <p className="filter-group__label">Fasting Requirement</p>
-              {selectedFasting.length > 0 && (
-                <button
-                  type="button"
-                  className="filter-group__clear"
-                  onClick={() => {
-                    setSelectedFasting([]);
-                    setCurrentPage(1);
-                  }}
-                >
-                  Clear ({selectedFasting.length})
-                </button>
-              )}
-            </div>
-            <div className="rl-filters rl-filters--grid-2">
-              {[
-                { id: 'fasting', label: 'Fasting Required' },
-                { id: 'non-fasting', label: 'Non-Fasting' },
-              ].map((opt) => {
-                const active = selectedFasting.includes(opt.id);
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`filter-chip filter-chip--block${active ? ' active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => toggleIn(selectedFasting, setSelectedFasting, opt.id)}
-                  >
-                    {active && <span className="filter-chip__check" aria-hidden="true">✓</span>}
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
             </div>
           </div>
         </div>

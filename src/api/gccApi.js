@@ -11,6 +11,8 @@ const detailCache = new Map();
 const detailInflight = new Map();
 const groupIdsCache = new Map();
 const groupInflight = new Map();
+const sampleIdsCache = new Map();
+const sampleInflight = new Map();
 const filtersMemCache = new Map();
 const filtersInflight = new Map();
 const franchiseMemCache = new Map();
@@ -169,18 +171,15 @@ export async function fetchFilters(locationId) {
   return p;
 }
 
-export async function fetchProductDetail(productId, productCode = '') {
-  const key = `${productId || ''}:${productCode || ''}`;
+export async function fetchProductDetail(productId, locationId) {
+  const key = `${locationId || ''}:${productId || ''}`;
   if (detailCache.has(key)) return detailCache.get(key);
   if (detailInflight.has(key)) return detailInflight.get(key);
 
-  const params = new URLSearchParams();
-  if (productId) params.set('ProductId', String(productId));
-  else if (productCode) params.set('ProductCode', String(productCode));
-
-  const p = authedGet(`${GCC_API_CONFIG.FRANCHISE_DETAIL_PATH}?${params.toString()}`)
+  const query = locationId != null ? `?locationId=${encodeURIComponent(locationId)}` : '';
+  const p = authedGet(`${GCC_API_CONFIG.FRANCHISE_DETAIL_PATH}/${encodeURIComponent(productId)}${query}`)
     .then((json) => {
-      const d = (json && json.data) || (json && json.productId ? json : null);
+      const d = (json && json.data) || (json && (json.profiles || json.directTests || json.productId) ? json : null);
       if (d) detailCache.set(key, d);
       return d;
     })
@@ -214,6 +213,10 @@ function compactFranchiseItem(it) {
     b2BPrice: Number(it.b2BPrice) || 0,
     b2CPrice: Number(it.b2CPrice) || 0,
     pcclm: Number(it.pcclm) || 0,
+    tatValue: it.tatValue != null ? Number(it.tatValue) : null,
+    tatUnit: it.tatUnit || '',
+    sampleType: it.sampleType || '',
+    technology: it.technology || '',
   };
 }
 
@@ -223,12 +226,13 @@ export async function fetchFranchisePriceList({
   productGroup = '',
   search = '',
   labMenu = '',
+  sampleType = '',
   includeComposition = false,
 } = {}) {
-  const isBaseCatalog = !productGroup && !search && !labMenu;
+  const isBaseCatalog = !productGroup && !search && !labMenu && !sampleType;
   const wantComposition = includeComposition || isBaseCatalog;
   const locKey = String(locationId || 'default');
-  const cacheKey = isBaseCatalog ? `avm_gcc_fr_pl_v4_${locKey}` : null;
+  const cacheKey = isBaseCatalog ? `avm_gcc_fr_pl_v5_${locKey}` : null;
 
   if (isBaseCatalog) {
     if (franchiseMemCache.has(locKey)) return franchiseMemCache.get(locKey);
@@ -249,6 +253,7 @@ export async function fetchFranchisePriceList({
     if (productGroup) params.set('ProductGroup', productGroup);
     if (search) params.set('Search', search);
     if (labMenu) params.set('LabMenu', labMenu);
+    if (sampleType) params.set('SampleType', sampleType);
     return `${GCC_API_CONFIG.FRANCHISE_PRICE_LIST_PATH}?${params.toString()}`;
   };
 
@@ -321,6 +326,29 @@ export async function fetchProductIdsForGroup(groupName, locationId) {
     });
 
   groupInflight.set(key, p);
+  return p;
+}
+
+export async function fetchProductIdsForSampleType(sampleType, locationId) {
+  const key = `${locationId}:${sampleType}`;
+  if (sampleIdsCache.has(key)) return sampleIdsCache.get(key);
+  if (sampleInflight.has(key)) return sampleInflight.get(key);
+
+  const p = fetchFranchisePriceList({ locationId, pageSize: 500, sampleType })
+    .then((res) => {
+      const idSet = new Set(
+        (res.items || [])
+          .map((it) => Number(it.product?.productId))
+          .filter((id) => Number.isFinite(id) && id > 0)
+      );
+      sampleIdsCache.set(key, idSet);
+      return idSet;
+    })
+    .finally(() => {
+      sampleInflight.delete(key);
+    });
+
+  sampleInflight.set(key, p);
   return p;
 }
 
@@ -439,7 +467,12 @@ export async function loadGccCatalog(country) {
     const nameStr = String(prod.productName || '').trim();
     const paramCount = Number(prod.parametersCount?.total) || 1;
     const fastLabel = prod.isFasting ? 'Fasting Required' : 'Non-Fasting';
-    const tatText = formatTatHours(prod.processTat);
+    const tatText =
+      it.tatValue != null && Number(it.tatValue) > 0 && it.tatUnit
+        ? `${Number(it.tatValue)} ${Number(it.tatValue) === 1 ? String(it.tatUnit).trim().replace(/s$/i, '') : String(it.tatUnit).trim()}`
+        : formatTatHours(prod.processTat);
+    const sampleType = String(it.sampleType || '').trim();
+    const technology = String(it.technology || '').trim();
     const labLabel =
       processedAt === 'OST'
         ? 'Outsourced Lab (OST)'
@@ -470,6 +503,8 @@ export async function loadGccCatalog(country) {
         isFasting: Boolean(prod.isFasting),
         tat: tatText,
         sample: fastLabel,
+        sampleType,
+        technology,
         testCount: paramCount,
         paramCount,
         compositionGroups,
@@ -502,6 +537,8 @@ export async function loadGccCatalog(country) {
         isFasting: Boolean(prod.isFasting),
         tat: tatText,
         sample: fastLabel,
+        sampleType,
+        technology,
         sampleId: prod.isFasting ? 'fasting' : 'non-fasting',
         paramCount,
         compositionGroups,

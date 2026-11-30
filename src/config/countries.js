@@ -135,7 +135,7 @@ export const GCC_API_CONFIG = {
   BASE_URL: '',
   LOGIN_PATH: '/api/v1/auth/guest/login',
   FRANCHISE_PRICE_LIST_PATH: '/api/v1/franchise/price-list',
-  FRANCHISE_DETAIL_PATH: '/api/v1/franchise/price-list/detail',
+  FRANCHISE_DETAIL_PATH: '/api/v1/franchise/product-details',
   FILTERS_PATH: '/api/v1/price-list/filters',
   GUEST_USER: 'AVMB2CIND',
   GUEST_PASS: '@*&^RFD@34$R#$%@GV',

@@ -184,7 +184,7 @@ div[id] {
 
 .td-drawer__meta {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   padding: 12px 0;
   border-top: 1px solid #F1F5F9;
@@ -755,11 +755,22 @@ div[id] {
   white-space: nowrap;
 }
 
+.rl-meta-val {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
 @media (min-width: 1100px) {
   .rl-table--full .rl-head,
   .rl-table--full .rl-row {
-    grid-template-columns: minmax(200px, 1.8fr) 114px 114px 104px 68px 72px 112px 112px 128px 48px !important;
-    column-gap: 10px !important;
+    grid-template-columns: minmax(175px, 1.8fr) 92px 84px minmax(92px, 0.9fr) minmax(84px, 0.8fr) 92px 68px 58px 76px 76px 82px 44px !important;
+    column-gap: 8px !important;
     align-items: center !important;
   }
 
@@ -769,23 +780,30 @@ div[id] {
   .rl-table--full .rl-row > div:nth-child(2) {
     justify-self: stretch !important;
     text-align: left !important;
+    min-width: 0;
   }
 
   .rl-table--full .rl-head > span:nth-child(3),
   .rl-table--full .rl-head > span:nth-child(4),
   .rl-table--full .rl-head > span:nth-child(5),
   .rl-table--full .rl-head > span:nth-child(6),
+  .rl-table--full .rl-head > span:nth-child(7),
+  .rl-table--full .rl-head > span:nth-child(8),
   .rl-table--full .rl-row > .col-cat,
+  .rl-table--full .rl-row > .col-sample,
+  .rl-table--full .rl-row > .col-tech,
   .rl-table--full .rl-row > .col-fast,
   .rl-table--full .rl-row > .col-tat,
   .rl-table--full .rl-row > .cell-lab-wrap {
     justify-self: center !important;
     text-align: center !important;
+    min-width: 0;
+    max-width: 100%;
   }
 
-  .rl-table--full .rl-head > span:nth-child(7),
-  .rl-table--full .rl-head > span:nth-child(8),
   .rl-table--full .rl-head > span:nth-child(9),
+  .rl-table--full .rl-head > span:nth-child(10),
+  .rl-table--full .rl-head > span:nth-child(11),
   .rl-table--full .rl-row > .cell-price,
   .rl-table--full .rl-row > .cell-margin-wrap {
     width: 100% !important;
@@ -804,11 +822,11 @@ div[id] {
   .rl-table--full .rl-row > .cell-margin-wrap .cell-margin {
     display: inline-flex !important;
     justify-content: flex-end !important;
-    min-width: 110px !important;
+    min-width: 0 !important;
     text-align: right !important;
   }
 
-  .rl-table--full .rl-head > span:nth-child(10),
+  .rl-table--full .rl-head > span:nth-child(12),
   .rl-table--full .rl-row > .cell-action {
     justify-self: center !important;
   }
@@ -816,20 +834,22 @@ div[id] {
 
 @media (min-width: 769px) and (max-width: 1099px) {
   .rl-table--full .col-cat,
+  .rl-table--full .col-sample,
+  .rl-table--full .col-tech,
   .rl-table--full .col-tat {
     display: none !important;
   }
 
   .rl-table--full .rl-head,
   .rl-table--full .rl-row {
-    grid-template-columns: minmax(180px, 1.6fr) 112px 102px 72px 108px 108px 124px 48px !important;
+    grid-template-columns: minmax(180px, 1.6fr) 104px 96px 68px 92px 92px 98px 46px !important;
     column-gap: 10px !important;
     align-items: center !important;
   }
 
-  .rl-table--full .rl-head > span:nth-child(7),
-  .rl-table--full .rl-head > span:nth-child(8),
   .rl-table--full .rl-head > span:nth-child(9),
+  .rl-table--full .rl-head > span:nth-child(10),
+  .rl-table--full .rl-head > span:nth-child(11),
   .rl-table--full .rl-row > .cell-price,
   .rl-table--full .rl-row > .cell-margin-wrap {
     width: 100% !important;
@@ -848,6 +868,8 @@ div[id] {
 
 @media (max-width: 768px) {
   .rl-table--full .col-cat,
+  .rl-table--full .col-sample,
+  .rl-table--full .col-tech,
   .rl-table--full .col-fast,
   .rl-table--full .col-tat {
     display: none !important;
@@ -1512,4 +1534,88 @@ div[id] {
   .ax-country-select::after {
     right: 10px !important;
   }
+}
+
+/* Sticky Rate Card table header row right below the fixed navbar */
+.rl-table--full {
+  overflow: visible !important;
+}
+
+.rl-table--full .rl-head {
+  position: sticky !important;
+  top: 72px !important;
+  z-index: 35 !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25);
+}
+
+/* Price range Min / Max inputs in FiltersDrawer */
+.filter-price-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.filter-price-inputs input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #E2E8F0;
+  background: #F8FAFC;
+  font-size: 13px;
+  font-family: var(--font-body);
+  color: #0F172A;
+  outline: none;
+}
+
+.filter-price-inputs input:focus {
+  background: #fff;
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+.filter-price-inputs__sep {
+  color: #64748B;
+  font-weight: 700;
+}
+
+/* Clickable Tests included +/- toggle bar */
+.td-drawer__included-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 4px;
+  margin-bottom: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.td-drawer__included-btn:hover {
+  background: #F8FAFC;
+}
+
+.td-drawer__included-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Visually nest child profiles & tests cleanly inside "Tests included" */
+.td-drawer__groups {
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 2px solid #E2E8F0;
+}
+
+.td-drawer__included-btn:focus-visible {
+  outline: 2px solid #6366F1;
+  outline-offset: 2px;
 }

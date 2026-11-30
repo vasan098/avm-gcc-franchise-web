@@ -45,7 +45,11 @@ export function AppProvider({ children }) {
 
   // Drawer filters
   const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedSampleTypes, setSelectedSampleTypes] = useState([]);
+  const [selectedTechnologies, setSelectedTechnologies] = useState([]);
   const [selectedPriceBands, setSelectedPriceBands] = useState([]);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [selectedFasting, setSelectedFasting] = useState([]);
   const [groupProductIds, setGroupProductIds] = useState(null); // Set<number> | null
   const [groupLoading, setGroupLoading] = useState(false);
@@ -81,7 +85,11 @@ export function AppProvider({ children }) {
     } catch {}
     setCartState(loadSavedCart(country.locationCode));
     setSelectedGroups([]);
+    setSelectedSampleTypes([]);
+    setSelectedTechnologies([]);
     setSelectedPriceBands([]);
+    setMinPrice('');
+    setMaxPrice('');
     setSelectedFasting([]);
     setGroupProductIds(null);
     setLabFilter('ALL');
@@ -245,7 +253,11 @@ export function AppProvider({ children }) {
 
   const resetAllFilters = useCallback(() => {
     setSelectedGroups([]);
+    setSelectedSampleTypes([]);
+    setSelectedTechnologies([]);
     setSelectedPriceBands([]);
+    setMinPrice('');
+    setMaxPrice('');
     setSelectedFasting([]);
     setSearchTerm('');
     setLabFilter('ALL');
@@ -330,8 +342,16 @@ export function AppProvider({ children }) {
     setCurrentPage,
     selectedGroups,
     setSelectedGroups,
+    selectedSampleTypes,
+    setSelectedSampleTypes,
+    selectedTechnologies,
+    setSelectedTechnologies,
     selectedPriceBands,
     setSelectedPriceBands,
+    minPrice,
+    setMinPrice,
+    maxPrice,
+    setMaxPrice,
     selectedFasting,
     setSelectedFasting,
     groupProductIds,

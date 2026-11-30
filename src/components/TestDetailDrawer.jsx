@@ -3,17 +3,24 @@ import { fetchProductDetail } from '../api/gccApi';
 import { useApp } from '../context/AppContext';
 
 function formatTat(detail, item) {
+  if (detail && detail.tatValue != null && Number(detail.tatValue) > 0 && detail.tatUnit) {
+    const val = Number(detail.tatValue);
+    const rawUnit = String(detail.tatUnit).trim();
+    const unit = val === 1 ? rawUnit.replace(/s$/i, '') : rawUnit;
+    return `${val} ${unit}`;
+  }
+  if (detail?.tat) return detail.tat;
   if (item?.tat) return item.tat;
   const hrs =
-    detail && detail.processTatHours != null
-      ? Number(detail.processTatHours)
-      : detail && detail.processTat != null
+    detail && detail.processTat != null
       ? Number(detail.processTat)
+      : detail && detail.processTatHours != null
+      ? Number(detail.processTatHours)
       : 0;
   if (Number.isFinite(hrs) && hrs > 0) {
-    return hrs >= 48 && hrs % 24 === 0 ? `${hrs / 24} days` : `${hrs} hrs`;
+    return hrs >= 48 && hrs % 24 === 0 ? `${hrs / 24} Days` : `${hrs} Hours`;
   }
-  return detail?.tat || 'Same / Next Day';
+  return 'Same / Next Day';
 }
 
 function extractTestItems(list) {
@@ -30,7 +37,7 @@ function extractTestItems(list) {
         name,
         unit: typeof t.unit === 'string' ? t.unit.trim() : '',
         code: t.testCode || t.parameterCode || '',
-        isCalc: false,
+        isCalc: Boolean(t.isCalculated),
       });
     }
     if (Array.isArray(t.calculated)) {
@@ -67,6 +74,8 @@ export default function TestDetailDrawer() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [openGroups, setOpenGroups] = useState({});
+  const [includedOpen, setIncludedOpen] = useState(true);
+  const [additionalOpen, setAdditionalOpen] = useState(false);
 
   const isOpen = Boolean(detailTarget);
   const item = detailTarget?.item || null;
@@ -82,7 +91,7 @@ export default function TestDetailDrawer() {
   }, [isOpen, closeDetail]);
 
   useEffect(() => {
-    if (!item?.productId && !item?.code) {
+    if (!item?.productId) {
       setDetail(null);
       setError(null);
       return;
@@ -92,8 +101,10 @@ export default function TestDetailDrawer() {
     setError(null);
     setDetail(null);
     setOpenGroups({});
+    setIncludedOpen(true);
+    setAdditionalOpen(false);
 
-    fetchProductDetail(item.productId, item.code)
+    fetchProductDetail(item.productId, country.locationId)
       .then((d) => {
         if (!cancelled) {
           setDetail(d);
@@ -110,7 +121,7 @@ export default function TestDetailDrawer() {
     return () => {
       cancelled = true;
     };
-  }, [item?.productId, item?.code]);
+  }, [item?.productId, country.locationId]);
 
   const isAdded = item
     ? isProfile
@@ -129,7 +140,80 @@ export default function TestDetailDrawer() {
   const accordionGroups = useMemo(() => {
     const groups = [];
 
-    // 1. Composition groups & direct parameters from Franchise price-list (IncludeComposition=true)
+    // 1. Prefer rich child tree from /api/v1/franchise/product-details/{id}?locationId=... (includes calculated params + units)
+    if (detail) {
+      const profiles = Array.isArray(detail.profiles) ? detail.profiles : [];
+      const directTests = Array.isArray(detail.directTests) ? detail.directTests : [];
+      const legacyGroups = Array.isArray(detail.testGroups) ? detail.testGroups : [];
+
+      profiles.forEach((prof, idx) => {
+        const pTests = Array.isArray(prof.tests) ? prof.tests : [];
+        const items = extractTestItems(pTests);
+        const count = (prof.totals && prof.totals.totalParameterCount) || items.length;
+        groups.push({
+          id: `profile-${prof.profileId || prof.profileCode || idx}`,
+          title: String(prof.profileName || prof.profileCode || `Profile ${idx + 1}`).toUpperCase(),
+          count,
+          items,
+          defaultOpen: false,
+        });
+      });
+
+      if (profiles.length === 0 && directTests.length > 0) {
+        const hasNestedCalculated = directTests.some(
+          (t) => Array.isArray(t?.calculated) && t.calculated.length > 0
+        );
+        if (hasNestedCalculated) {
+          directTests.forEach((t, idx) => {
+            const testName = String(t.testName || t.parameterName || t.name || t.testCode || `Test ${idx + 1}`).trim();
+            const items = extractTestItems([t]);
+            groups.push({
+              id: `direct-test-${t.testId || t.testCode || idx}`,
+              title: testName.toUpperCase(),
+              count: items.length,
+              items,
+              defaultOpen: true,
+            });
+          });
+        } else {
+          const items = extractTestItems(directTests);
+          groups.push({
+            id: 'direct-tests',
+            title: String(detail.productName || item?.name || 'TESTS').toUpperCase(),
+            count: items.length,
+            items,
+            defaultOpen: true,
+            hideHeading: true,
+          });
+        }
+      } else if (groups.length === 0 && legacyGroups.length > 0) {
+        legacyGroups.forEach((grp, idx) => {
+          const raw = Array.isArray(grp.parameters)
+            ? grp.parameters
+            : Array.isArray(grp.tests)
+            ? grp.tests
+            : [];
+          const items = extractTestItems(raw);
+          const isSingleAdditional = legacyGroups.length === 1 && grp.isAdditional;
+          groups.push({
+            id: `legacy-${idx}`,
+            title: String(
+              isSingleAdditional
+                ? detail.productName || item?.name || grp.groupName
+                : grp.groupName || grp.name || `Group ${idx + 1}`
+            ).toUpperCase(),
+            count: grp.parameterCount || grp.testCount || items.length,
+            items,
+            defaultOpen: true,
+            hideHeading: isSingleAdditional,
+          });
+        });
+      }
+
+      if (groups.length > 0) return groups;
+    }
+
+    // 2. Instant fallback from IncludeComposition=true while /product-details is loading
     const compGroups = Array.isArray(item?.compositionGroups) ? item.compositionGroups : [];
     const directParams = Array.isArray(item?.directParameters) ? item.directParameters : [];
 
@@ -160,72 +244,40 @@ export default function TestDetailDrawer() {
         const items = extractTestItems(directParams);
         groups.push({
           id: 'comp-direct',
-          title: 'INCLUDED PARAMETERS',
+          title: String(item?.name || 'TESTS').toUpperCase(),
           count: items.length,
           items,
           defaultOpen: true,
+          hideHeading: true,
         });
       }
-
-      return groups;
-    }
-
-    // 2. Fallback to detail payload if composition wasn't attached on item
-    if (!detail) return [];
-    const profiles = Array.isArray(detail.profiles) ? detail.profiles : [];
-    const directTests = Array.isArray(detail.directTests) ? detail.directTests : [];
-    const legacyGroups = Array.isArray(detail.testGroups) ? detail.testGroups : [];
-
-    if (directTests.length > 0 && profiles.length > 0) {
-      const items = extractTestItems(directTests);
-      groups.push({
-        id: 'additional-tests',
-        title: 'ADDITIONAL TESTS',
-        count: items.length,
-        items,
-      });
-    }
-
-    profiles.forEach((prof, idx) => {
-      const pTests = Array.isArray(prof.tests) ? prof.tests : [];
-      const items = extractTestItems(pTests);
-      const count = (prof.totals && prof.totals.totalParameterCount) || items.length;
-      groups.push({
-        id: `profile-${prof.profileId || prof.profileCode || idx}`,
-        title: String(prof.profileName || prof.profileCode || `Profile ${idx + 1}`).toUpperCase(),
-        count,
-        items,
-      });
-    });
-
-    if (profiles.length === 0 && directTests.length > 0) {
-      const items = extractTestItems(directTests);
-      groups.push({
-        id: 'direct-tests',
-        title: 'INCLUDED PARAMETERS',
-        count: items.length,
-        items,
-        defaultOpen: true,
-      });
-    } else if (groups.length === 0 && legacyGroups.length > 0) {
-      legacyGroups.forEach((grp, idx) => {
-        const raw = Array.isArray(grp.parameters)
-          ? grp.parameters
-          : Array.isArray(grp.tests)
-          ? grp.tests
-          : [];
-        const items = extractTestItems(raw);
-        groups.push({
-          id: `legacy-${idx}`,
-          title: String(grp.groupName || grp.name || `Group ${idx + 1}`).toUpperCase(),
-          count: grp.parameterCount || items.length,
-          items,
-        });
-      });
     }
 
     return groups;
   }, [item, detail]);
+
+  const additionalItems = useMemo(() => {
+    if (detail) {
+      const profiles = Array.isArray(detail.profiles) ? detail.profiles : [];
+      const directTests = Array.isArray(detail.directTests) ? detail.directTests : [];
+      if (profiles.length > 0 && directTests.length > 0) {
+        return extractTestItems(directTests);
+      }
+      return [];
+    }
+    const compGroups = Array.isArray(item?.compositionGroups) ? item.compositionGroups : [];
+    const directParams = Array.isArray(item?.directParameters) ? item.directParameters : [];
+    if (compGroups.length > 0 && directParams.length > 0) {
+      return extractTestItems(directParams);
+    }
+    return [];
+  }, [item, detail]);
+
+  const profilesIncludedCount = useMemo(() => {
+    const sumFromGroups = accordionGroups.reduce((acc, g) => acc + (Number(g.count) || 0), 0);
+    if (sumFromGroups > 0) return sumFromGroups;
+    return item?.testCount || item?.paramCount || 1;
+  }, [accordionGroups, item]);
 
   const totalIncludedCount = useMemo(() => {
     if (summary && typeof summary.totalParameterCount === 'number' && summary.totalParameterCount > 0) {
@@ -238,9 +290,9 @@ export default function TestDetailDrawer() {
 
   const prep = detail?.patientPreparation || detail?.preparation || detail?.instructions || '';
   const isFasting = detail ? Boolean(detail.isFasting) : Boolean(item?.isFasting);
-  const b2bVal = Number(item?.b2b) || 0;
-  const b2cVal = Number(item?.b2c) || 0;
-  const pcclmVal = Number(item?.pcclm) || 0;
+  const b2bVal = detail && typeof detail.b2BPrice === 'number' ? detail.b2BPrice : Number(item?.b2b) || 0;
+  const b2cVal = detail && typeof detail.b2CPrice === 'number' ? detail.b2CPrice : Number(item?.b2c) || 0;
+  const pcclmVal = detail && typeof detail.pcclm === 'number' ? detail.pcclm : Number(item?.pcclm) || 0;
 
   const toggleGroup = (id, currentlyOpen) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !currentlyOpen }));
@@ -290,20 +342,54 @@ export default function TestDetailDrawer() {
                 <div className="td-drawer__meta-item">
                   <span className="td-drawer__meta-label">PROCESSED AT</span>
                   <strong className="td-drawer__meta-val">
-                    {item.processedAt || 'LPL'} · TAT {formatTat(detail, item)}
+                    {item.processedAt || 'LPL'}
+                  </strong>
+                </div>
+                <div className="td-drawer__meta-item">
+                  <span className="td-drawer__meta-label">TAT</span>
+                  <strong className="td-drawer__meta-val">
+                    {formatTat(detail, item)}
                   </strong>
                 </div>
               </div>
 
               {accordionGroups.length > 0 && (
                 <div className="td-drawer__included">
-                  <div className="td-drawer__included-head">
-                    <span className="td-drawer__included-title">Tests included</span>
-                    <span className="td-drawer__count-badge">{totalIncludedCount}</span>
-                  </div>
+                  <button
+                    type="button"
+                    className="td-drawer__included-head td-drawer__included-btn"
+                    aria-expanded={includedOpen}
+                    onClick={() => setIncludedOpen((prev) => !prev)}
+                  >
+                    <span className="td-drawer__included-left">
+                      <span className="td-drawer__included-title">Tests included</span>
+                      <span className="td-drawer__count-badge">{profilesIncludedCount}</span>
+                    </span>
+                    <span className="td-drawer__group-plus" aria-hidden="true">
+                      {includedOpen ? '−' : '+'}
+                    </span>
+                  </button>
 
+                  {includedOpen && (
                   <div className="td-drawer__groups">
                     {accordionGroups.map((grp) => {
+                      if (grp.hideHeading) {
+                        return (
+                          <div className="td-drawer__group-body" key={grp.id} style={{ paddingTop: 10 }}>
+                            <div className="td-drawer__chips">
+                              {grp.items.map((p, pi) => (
+                                <span
+                                  key={`${grp.id}-${pi}`}
+                                  className="td-drawer__chip"
+                                  title={p.unit ? `${p.name} (${p.unit})` : p.name}
+                                >
+                                  {p.name}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      }
                       const expanded =
                         openGroups[grp.id] !== undefined
                           ? Boolean(openGroups[grp.id])
@@ -331,12 +417,10 @@ export default function TestDetailDrawer() {
                                 {grp.items.map((p, pi) => (
                                   <span
                                     key={`${grp.id}-${pi}`}
-                                    className={`td-drawer__chip${p.isCalc ? ' td-drawer__chip--calc' : ''}`}
-                                    title={p.isCalc ? 'Calculated parameter' : p.code || p.name}
+                                    className="td-drawer__chip"
+                                    title={p.unit ? `${p.name} (${p.unit})` : p.name}
                                   >
                                     {p.name}
-                                    {p.unit ? ` (${p.unit})` : ''}
-                                    {p.isCalc ? ' · Calc' : ''}
                                   </span>
                                 ))}
                               </div>
@@ -346,6 +430,44 @@ export default function TestDetailDrawer() {
                       );
                     })}
                   </div>
+                  )}
+                </div>
+              )}
+
+              {additionalItems.length > 0 && (
+                <div className="td-drawer__included">
+                  <button
+                    type="button"
+                    className="td-drawer__included-head td-drawer__included-btn"
+                    aria-expanded={additionalOpen}
+                    onClick={() => setAdditionalOpen((prev) => !prev)}
+                  >
+                    <span className="td-drawer__included-left">
+                      <span className="td-drawer__included-title">Additional Tests</span>
+                      <span className="td-drawer__count-badge">{additionalItems.length}</span>
+                    </span>
+                    <span className="td-drawer__group-plus" aria-hidden="true">
+                      {additionalOpen ? '−' : '+'}
+                    </span>
+                  </button>
+
+                  {additionalOpen && (
+                    <div className="td-drawer__groups">
+                      <div className="td-drawer__group-body" style={{ paddingTop: 10 }}>
+                        <div className="td-drawer__chips">
+                          {additionalItems.map((p, pi) => (
+                            <span
+                              key={`additional-${pi}`}
+                              className="td-drawer__chip"
+                              title={p.unit ? `${p.name} (${p.unit})` : p.name}
+                            >
+                              {p.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

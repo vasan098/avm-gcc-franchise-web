@@ -23,8 +23,16 @@ export default function RateCard() {
     setCurrentPage,
     selectedGroups,
     setSelectedGroups,
+    selectedSampleTypes,
+    setSelectedSampleTypes,
+    selectedTechnologies,
+    setSelectedTechnologies,
     selectedPriceBands,
     setSelectedPriceBands,
+    minPrice,
+    setMinPrice,
+    maxPrice,
+    setMaxPrice,
     selectedFasting,
     setSelectedFasting,
     groupProductIds,
@@ -85,6 +93,14 @@ export default function RateCard() {
         if (!groupProductIds.has(Number(item.productId))) return false;
       }
 
+      if (selectedSampleTypes.length > 0) {
+        if (!selectedSampleTypes.includes(String(item.sampleType || '').trim())) return false;
+      }
+
+      if (selectedTechnologies.length > 0) {
+        if (!selectedTechnologies.includes(String(item.technology || '').trim())) return false;
+      }
+
       if (selectedFasting.length > 0) {
         const wantFast = selectedFasting.includes('fasting');
         const wantNon = selectedFasting.includes('non-fasting');
@@ -103,6 +119,11 @@ export default function RateCard() {
         if (!hit) return false;
       }
 
+      const minP = minPrice !== '' ? parseFloat(minPrice) : NaN;
+      const maxP = maxPrice !== '' ? parseFloat(maxPrice) : NaN;
+      if (Number.isFinite(minP) && item.b2c < minP) return false;
+      if (Number.isFinite(maxP) && item.b2c > maxP) return false;
+
       if (q) {
         const hay = [
           item.name,
@@ -110,6 +131,8 @@ export default function RateCard() {
           item.displayCode,
           item.categoryName,
           item.categoryCode,
+          item.sampleType,
+          item.technology,
           item.processedAt,
           item.labCode,
           item.labLabel,
@@ -141,8 +164,12 @@ export default function RateCard() {
     labFilter,
     selectedGroups,
     groupProductIds,
+    selectedSampleTypes,
+    selectedTechnologies,
     selectedFasting,
     selectedPriceBands,
+    minPrice,
+    maxPrice,
     priceBands,
     searchTerm,
     sortMode,
@@ -154,7 +181,15 @@ export default function RateCard() {
   const startIdx = (safePage - 1) * pageSize;
   const pageItems = filteredItems.slice(startIdx, startIdx + pageSize);
 
-  const activeFilterCount = selectedGroups.length + selectedPriceBands.length + selectedFasting.length;
+  const hasCustomPrice = minPrice !== '' || maxPrice !== '';
+  const activeFilterCount =
+    selectedGroups.length +
+    selectedSampleTypes.length +
+    selectedTechnologies.length +
+    selectedPriceBands.length +
+    (hasCustomPrice ? 1 : 0) +
+    selectedFasting.length;
+  const isFilterLoading = groupLoading;
 
   const handleLabClick = (lab) => {
     setLabFilter(lab);
@@ -324,7 +359,7 @@ export default function RateCard() {
                   </div>
 
                   <span className="rl-count rl-count--inline">
-                    {catalogLoading || groupLoading
+                    {catalogLoading || isFilterLoading
                       ? 'Loading…'
                       : `${totalItems.toLocaleString()} ${totalItems === 1 ? 'item' : 'items'}`}
                   </span>
@@ -345,6 +380,45 @@ export default function RateCard() {
                         }}
                       >
                         Lab: {labFilter} ×
+                      </button>
+                    )}
+                    {selectedSampleTypes.map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        className="rl-filter-chip"
+                        onClick={() => {
+                          setSelectedSampleTypes(selectedSampleTypes.filter((x) => x !== st));
+                          setCurrentPage(1);
+                        }}
+                      >
+                        Sample: {st} ×
+                      </button>
+                    ))}
+                    {selectedTechnologies.map((tech) => (
+                      <button
+                        key={tech}
+                        type="button"
+                        className="rl-filter-chip"
+                        onClick={() => {
+                          setSelectedTechnologies(selectedTechnologies.filter((x) => x !== tech));
+                          setCurrentPage(1);
+                        }}
+                      >
+                        Tech: {tech} ×
+                      </button>
+                    ))}
+                    {hasCustomPrice && (
+                      <button
+                        type="button"
+                        className="rl-filter-chip"
+                        onClick={() => {
+                          setMinPrice('');
+                          setMaxPrice('');
+                          setCurrentPage(1);
+                        }}
+                      >
+                        Price: {minPrice || '0'} – {maxPrice || '∞'} {country.currency} ×
                       </button>
                     )}
                     {selectedGroups.map((g) => (
@@ -407,6 +481,8 @@ export default function RateCard() {
               <span>Test / Profile</span>
               <span>Code</span>
               <span className="col-cat">Category</span>
+              <span className="col-sample">Sample Type</span>
+              <span className="col-tech">Technology</span>
               <span className="col-fast">Fasting</span>
               <span className="col-tat">TAT</span>
               <span>Lab</span>
@@ -430,9 +506,9 @@ export default function RateCard() {
                     Retry
                   </button>
                 </div>
-              ) : groupLoading ? (
+              ) : isFilterLoading ? (
                 <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--ax-muted)' }}>
-                  Filtering groups…
+                  Applying filters…
                 </div>
               ) : pageItems.length === 0 ? (
                 <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--ax-muted)' }}>
@@ -484,6 +560,18 @@ export default function RateCard() {
                       <div className="col-cat">
                         <span className="rl-cat-pill">
                           {item.categoryName || (item.isProfile ? 'Profile' : 'Test')}
+                        </span>
+                      </div>
+
+                      <div className="col-sample">
+                        <span className="rl-meta-val" title={item.sampleType || '—'}>
+                          {item.sampleType || '—'}
+                        </span>
+                      </div>
+
+                      <div className="col-tech">
+                        <span className="rl-meta-val" title={item.technology || '—'}>
+                          {item.technology || '—'}
                         </span>
                       </div>
 
