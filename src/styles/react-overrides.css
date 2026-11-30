@@ -430,32 +430,49 @@ div[id] {
   border: 1.5px solid #93C5FD;
 }
 
-/* Single-line compact Rate Card controls bar */
+/* Clean two-row Rate Card controls bar: Row 1 = Lab & View pills, Row 2 = Search & Tools */
 .rl-card-container {
-  padding: 12px 16px !important;
+  padding: 14px 16px !important;
 }
 
 .rl-controls {
   display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex-wrap: nowrap !important;
   gap: 10px !important;
   padding: 0 !important;
   border-bottom: none !important;
   margin-bottom: 0 !important;
 }
 
+.rl-controls__nav {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  width: 100% !important;
+  flex: none !important;
+}
+
+.rl-nav-divider {
+  display: none !important;
+}
+
 .rl-controls__tools {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  flex: 1 1 320px !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  width: 100% !important;
+  flex: none !important;
   min-width: 0 !important;
 }
 
 .rl-controls__tools .rl-search {
-  flex: 1 1 160px !important;
-  min-width: 140px !important;
+  flex: 1 1 260px !important;
+  min-width: 200px !important;
 }
 
 .rl-controls__tools .rl-sort select {
@@ -1451,5 +1468,48 @@ div[id] {
 
   .rl-table--full .rl-row > .cell-margin-wrap .cell-margin {
     font-size: 12px !important;
+  }
+}
+
+/* Fix scroll trap in Rate Card: let the main page scroll naturally from anywhere */
+.rl-body {
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow-y: visible !important;
+  overscroll-behavior: auto !important;
+  scrollbar-gutter: auto !important;
+}
+
+.rl-head {
+  padding-right: var(--space-4) !important;
+}
+
+/* Clean flush alignment for navbar location select (no Windows emoji-code prefix or shifted menu) */
+.ax-country-select {
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.ax-country-select select {
+  padding: 0 32px 0 14px !important;
+  width: 100% !important;
+  border-radius: 999px !important;
+}
+
+.ax-country-select::after {
+  right: 13px !important;
+}
+
+@media (max-width: 768px) {
+  .ax-country-select {
+    padding: 0 !important;
+  }
+
+  .ax-country-select select {
+    padding: 0 26px 0 11px !important;
+  }
+
+  .ax-country-select::after {
+    right: 10px !important;
   }
 }

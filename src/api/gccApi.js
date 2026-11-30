@@ -223,10 +223,12 @@ export async function fetchFranchisePriceList({
   productGroup = '',
   search = '',
   labMenu = '',
+  includeComposition = false,
 } = {}) {
   const isBaseCatalog = !productGroup && !search && !labMenu;
+  const wantComposition = includeComposition || isBaseCatalog;
   const locKey = String(locationId || 'default');
-  const cacheKey = isBaseCatalog ? `avm_gcc_fr_pl_v3_${locKey}` : null;
+  const cacheKey = isBaseCatalog ? `avm_gcc_fr_pl_v4_${locKey}` : null;
 
   if (isBaseCatalog) {
     if (franchiseMemCache.has(locKey)) return franchiseMemCache.get(locKey);
@@ -243,6 +245,7 @@ export async function fetchFranchisePriceList({
     if (locationId != null) params.set('LocationId', String(locationId));
     params.set('PageSize', String(pageSize));
     params.set('PageNumber', String(pageNumber));
+    if (wantComposition) params.set('IncludeComposition', 'true');
     if (productGroup) params.set('ProductGroup', productGroup);
     if (search) params.set('Search', search);
     if (labMenu) params.set('LabMenu', labMenu);
@@ -254,6 +257,8 @@ export async function fetchFranchisePriceList({
     const data = first && first.data ? first.data : {};
     const paged = data.items || {};
     const allItems = Array.isArray(paged.items) ? paged.items.map(compactFranchiseItem) : [];
+    const allGroups = Array.isArray(data.groups) ? data.groups.slice() : [];
+    const allParameters = Array.isArray(data.parameters) ? data.parameters.slice() : [];
     const totalPages = Number(paged.totalPages) || 1;
 
     if (totalPages > 1) {
@@ -261,8 +266,11 @@ export async function fetchFranchisePriceList({
         Array.from({ length: totalPages - 1 }, (_, i) => authedGet(buildUrl(i + 2)))
       );
       restPages.forEach((p) => {
-        const arr = p && p.data && p.data.items && p.data.items.items;
+        const pd = p && p.data;
+        const arr = pd && pd.items && pd.items.items;
         if (Array.isArray(arr)) allItems.push(...arr.map(compactFranchiseItem));
+        if (Array.isArray(pd && pd.groups)) allGroups.push(...pd.groups);
+        if (Array.isArray(pd && pd.parameters)) allParameters.push(...pd.parameters);
       });
     }
 
@@ -272,6 +280,8 @@ export async function fetchFranchisePriceList({
       decimalPoints: typeof data.decimalPoints === 'number' ? data.decimalPoints : 2,
       menus: Array.isArray(data.menus) ? data.menus : [],
       items: allItems,
+      groups: allGroups,
+      parameters: allParameters,
       totalRecords: Number(paged.totalRecords) || allItems.length,
     };
     if (isBaseCatalog && allItems.length > 0) {
@@ -353,6 +363,57 @@ export async function loadGccCatalog(country) {
   const decimals =
     typeof franchiseData.decimalPoints === 'number' ? franchiseData.decimalPoints : country.decimals;
 
+  // Index composition groups and parameters by productId for instant detail display
+  const groupsByProduct = new Map();
+  (franchiseData.groups || []).forEach((g) => {
+    const pid = Number(g.productId);
+    if (!Number.isFinite(pid)) return;
+    if (!groupsByProduct.has(pid)) groupsByProduct.set(pid, []);
+    groupsByProduct.get(pid).push(g);
+  });
+
+  const paramsByProduct = new Map();
+  (franchiseData.parameters || []).forEach((p) => {
+    const pid = Number(p.productId);
+    if (!Number.isFinite(pid)) return;
+    if (!paramsByProduct.has(pid)) paramsByProduct.set(pid, []);
+    paramsByProduct.get(pid).push(p);
+  });
+
+  const buildComposition = (pid) => {
+    const rawGroups = groupsByProduct.get(pid) || [];
+    const rawParams = paramsByProduct.get(pid) || [];
+    const groupMap = new Map();
+    const compositionGroups = rawGroups.map((g) => {
+      const entry = {
+        groupId: Number(g.groupId) || 0,
+        groupCode: g.groupCode || '',
+        groupName: g.groupName || g.groupCode || '',
+        parameterCount: Number(g.parameterCount) || 0,
+        parameters: [],
+      };
+      groupMap.set(entry.groupId, entry);
+      return entry;
+    });
+
+    const directParameters = [];
+    rawParams.forEach((p) => {
+      const gid = Number(p.groupId) || 0;
+      const paramObj = {
+        parameterId: p.parameterId,
+        parameterCode: p.parameterCode || '',
+        parameterName: p.parameterName || p.parameterCode || '',
+      };
+      if (gid > 0 && groupMap.has(gid)) {
+        groupMap.get(gid).parameters.push(paramObj);
+      } else {
+        directParameters.push(paramObj);
+      }
+    });
+
+    return { compositionGroups, directParameters };
+  };
+
   const tests = [];
   const packages = [];
   const byCode = {};
@@ -386,6 +447,8 @@ export async function loadGccCatalog(country) {
         ? 'Central Reference Lab (CRL)'
         : 'Local Processing Lab (LPL)';
 
+    const { compositionGroups, directParameters } = buildComposition(productId);
+
     if (isProfile) {
       const pkgId = `GCC_PKG_${productId}`;
       const pkg = {
@@ -409,6 +472,8 @@ export async function loadGccCatalog(country) {
         sample: fastLabel,
         testCount: paramCount,
         paramCount,
+        compositionGroups,
+        directParameters,
         pricing: { b2b, b2c, pcclm },
         b2b,
         b2c,
@@ -439,6 +504,8 @@ export async function loadGccCatalog(country) {
         sample: fastLabel,
         sampleId: prod.isFasting ? 'fasting' : 'non-fasting',
         paramCount,
+        compositionGroups,
+        directParameters,
         b2b,
         b2c,
         pcclm,

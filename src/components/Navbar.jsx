@@ -90,10 +90,7 @@ export default function Navbar() {
           </div>
 
           <div className="ax-actions">
-            <label className="ax-country-select" title="Switch GCC country and currency">
-              <span className="ax-country-select__flag" aria-hidden="true">
-                {country.flag}
-              </span>
+            <label className="ax-country-select" title="Switch GCC location and currency">
               <select
                 aria-label="Country and currency"
                 value={countryKey}
@@ -103,7 +100,7 @@ export default function Navbar() {
                   const c = COUNTRIES[key];
                   return (
                     <option key={key} value={key}>
-                      {c.short.split(' · ')[0]} · {c.locationCode} · {c.currency}
+                      {c.short.split(' · ')[0]} ({c.currency})
                     </option>
                   );
                 })}

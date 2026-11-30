@@ -21,16 +21,16 @@ export default function HomePage() {
     if (!catalog) return { lpl: '—', crl: '—', ost: '—', tests: '—', totalProfiles: '—', total: '—' };
     const allItems = [...catalog.packages, ...catalog.tests];
     let lpl = 0;
-    let crl = 0;
+    let crlOnly = 0;
     let ost = 0;
     allItems.forEach((it) => {
-      if (it.processedAt === 'CRL') crl += 1;
+      if (it.processedAt === 'CRL') crlOnly += 1;
       else if (it.processedAt === 'OST') ost += 1;
       else lpl += 1;
     });
     return {
       lpl,
-      crl,
+      crl: lpl + crlOnly,
       ost,
       tests: catalog.tests.length,
       totalProfiles: catalog.packages.length,
@@ -196,8 +196,8 @@ export default function HomePage() {
                       <small>{card.primaryLbl}</small>
                     </span>
                     <span className="ax-tier-tile__metric">
-                      <b>LPL</b>
-                      <small>AVM Labs</small>
+                      <b>{card.lab}</b>
+                      <small>{card.lab === 'OST' ? 'Partner Labs' : card.lab === 'CRL' ? 'LPL + CRL' : 'AVM Labs'}</small>
                     </span>
                     <span className="ax-tier-tile__arrow" aria-hidden="true">
                       →

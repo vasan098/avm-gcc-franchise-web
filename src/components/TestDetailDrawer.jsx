@@ -3,6 +3,7 @@ import { fetchProductDetail } from '../api/gccApi';
 import { useApp } from '../context/AppContext';
 
 function formatTat(detail, item) {
+  if (item?.tat) return item.tat;
   const hrs =
     detail && detail.processTatHours != null
       ? Number(detail.processTatHours)
@@ -12,7 +13,7 @@ function formatTat(detail, item) {
   if (Number.isFinite(hrs) && hrs > 0) {
     return hrs >= 48 && hrs % 24 === 0 ? `${hrs / 24} days` : `${hrs} hrs`;
   }
-  return detail?.tat || item?.tat || 'Same / Next Day';
+  return detail?.tat || 'Same / Next Day';
 }
 
 function extractTestItems(list) {
@@ -126,12 +127,54 @@ export default function TestDetailDrawer() {
   }, [detail]);
 
   const accordionGroups = useMemo(() => {
+    const groups = [];
+
+    // 1. Composition groups & direct parameters from Franchise price-list (IncludeComposition=true)
+    const compGroups = Array.isArray(item?.compositionGroups) ? item.compositionGroups : [];
+    const directParams = Array.isArray(item?.directParameters) ? item.directParameters : [];
+
+    if (compGroups.length > 0 || directParams.length > 0) {
+      if (directParams.length > 0 && compGroups.length > 0) {
+        const items = extractTestItems(directParams);
+        groups.push({
+          id: 'comp-additional',
+          title: 'ADDITIONAL PARAMETERS',
+          count: items.length,
+          items,
+          defaultOpen: true,
+        });
+      }
+
+      compGroups.forEach((grp, idx) => {
+        const items = extractTestItems(grp.parameters || []);
+        groups.push({
+          id: `comp-group-${grp.groupId || grp.groupCode || idx}`,
+          title: String(grp.groupName || grp.groupCode || `Group ${idx + 1}`).toUpperCase(),
+          count: grp.parameterCount || items.length,
+          items,
+          defaultOpen: true,
+        });
+      });
+
+      if (compGroups.length === 0 && directParams.length > 0) {
+        const items = extractTestItems(directParams);
+        groups.push({
+          id: 'comp-direct',
+          title: 'INCLUDED PARAMETERS',
+          count: items.length,
+          items,
+          defaultOpen: true,
+        });
+      }
+
+      return groups;
+    }
+
+    // 2. Fallback to detail payload if composition wasn't attached on item
     if (!detail) return [];
     const profiles = Array.isArray(detail.profiles) ? detail.profiles : [];
     const directTests = Array.isArray(detail.directTests) ? detail.directTests : [];
     const legacyGroups = Array.isArray(detail.testGroups) ? detail.testGroups : [];
-
-    const groups = [];
 
     if (directTests.length > 0 && profiles.length > 0) {
       const items = extractTestItems(directTests);
@@ -182,7 +225,7 @@ export default function TestDetailDrawer() {
     }
 
     return groups;
-  }, [detail]);
+  }, [item, detail]);
 
   const totalIncludedCount = useMemo(() => {
     if (summary && typeof summary.totalParameterCount === 'number' && summary.totalParameterCount > 0) {
@@ -198,22 +241,6 @@ export default function TestDetailDrawer() {
   const b2bVal = Number(item?.b2b) || 0;
   const b2cVal = Number(item?.b2c) || 0;
   const pcclmVal = Number(item?.pcclm) || 0;
-
-  const clinicalSpecs = useMemo(() => {
-    if (!detail) return [];
-    const rows = [
-      { label: 'Department', value: detail.department },
-      { label: 'Technology', value: detail.technology },
-      { label: 'Specialty', value: detail.specialty },
-      { label: 'Specimen Volume', value: detail.specimenVolume },
-      { label: 'Container', value: detail.sampleContainer },
-      { label: 'Storage / Temp', value: detail.shippingStorageTemperature },
-      { label: 'Stability', value: detail.specimenStability },
-      { label: 'Test Schedule', value: detail.testSchedule || detail.testScheduleDays },
-      { label: 'Reported On', value: detail.reportedOn },
-    ];
-    return rows.filter((r) => typeof r.value === 'string' && r.value.trim().length > 0);
-  }, [detail]);
 
   const toggleGroup = (id, currentlyOpen) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !currentlyOpen }));
@@ -268,108 +295,73 @@ export default function TestDetailDrawer() {
                 </div>
               </div>
 
-              {loading && (
-                <div className="td-drawer__loading">
-                  Loading included profiles &amp; parameters…
+              {accordionGroups.length > 0 && (
+                <div className="td-drawer__included">
+                  <div className="td-drawer__included-head">
+                    <span className="td-drawer__included-title">Tests included</span>
+                    <span className="td-drawer__count-badge">{totalIncludedCount}</span>
+                  </div>
+
+                  <div className="td-drawer__groups">
+                    {accordionGroups.map((grp) => {
+                      const expanded =
+                        openGroups[grp.id] !== undefined
+                          ? Boolean(openGroups[grp.id])
+                          : Boolean(grp.defaultOpen);
+                      return (
+                        <div className="td-drawer__group" key={grp.id}>
+                          <button
+                            type="button"
+                            className="td-drawer__group-btn"
+                            aria-expanded={expanded}
+                            onClick={() => toggleGroup(grp.id, expanded)}
+                          >
+                            <span className="td-drawer__group-left">
+                              <span className="td-drawer__group-name">{grp.title}</span>
+                              <span className="td-drawer__group-count">{grp.count}</span>
+                            </span>
+                            <span className="td-drawer__group-plus" aria-hidden="true">
+                              {expanded ? '−' : '+'}
+                            </span>
+                          </button>
+
+                          {expanded && grp.items.length > 0 && (
+                            <div className="td-drawer__group-body">
+                              <div className="td-drawer__chips">
+                                {grp.items.map((p, pi) => (
+                                  <span
+                                    key={`${grp.id}-${pi}`}
+                                    className={`td-drawer__chip${p.isCalc ? ' td-drawer__chip--calc' : ''}`}
+                                    title={p.isCalc ? 'Calculated parameter' : p.code || p.name}
+                                  >
+                                    {p.name}
+                                    {p.unit ? ` (${p.unit})` : ''}
+                                    {p.isCalc ? ' · Calc' : ''}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
-              {error && <div className="td-drawer__error">{error}</div>}
+              {loading && accordionGroups.length === 0 && (
+                <div className="td-drawer__loading">
+                  Loading included parameters…
+                </div>
+              )}
 
-              {!loading && detail && (
+              {error && accordionGroups.length === 0 && <div className="td-drawer__error">{error}</div>}
+
+              {!loading && (
                 <>
                   {prep && (
                     <div className="td-drawer__prep">
-                      <strong>Patient Preparation:</strong> {prep}
-                    </div>
-                  )}
-
-                  {detail.specimenPreparation && (
-                    <div className="td-drawer__prep">
-                      <strong>Specimen Preparation:</strong> {detail.specimenPreparation}
-                    </div>
-                  )}
-
-                  {clinicalSpecs.length > 0 && (
-                    <div className="td-drawer__specs">
-                      {clinicalSpecs.map((spec) => (
-                        <div className="td-drawer__spec-row" key={spec.label}>
-                          <span>{spec.label}</span>
-                          <strong>{spec.value}</strong>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {detail.clinicalUtility && (
-                    <div className="td-drawer__empty-params">
-                      <strong>Clinical Utility:</strong> {detail.clinicalUtility}
-                    </div>
-                  )}
-
-                  {detail.packageInformation && (
-                    <div className="td-drawer__empty-params">
-                      <strong>Package Information:</strong> {detail.packageInformation}
-                    </div>
-                  )}
-
-                  {detail.remarks && (
-                    <div className="td-drawer__empty-params">
-                      <strong>Remarks:</strong> {detail.remarks}
-                    </div>
-                  )}
-
-                  {accordionGroups.length > 0 && (
-                    <div className="td-drawer__included">
-                      <div className="td-drawer__included-head">
-                        <span className="td-drawer__included-title">Tests included</span>
-                        <span className="td-drawer__count-badge">{totalIncludedCount}</span>
-                      </div>
-
-                      <div className="td-drawer__groups">
-                        {accordionGroups.map((grp) => {
-                          const expanded =
-                            openGroups[grp.id] !== undefined
-                              ? Boolean(openGroups[grp.id])
-                              : Boolean(grp.defaultOpen);
-                          return (
-                            <div className="td-drawer__group" key={grp.id}>
-                              <button
-                                type="button"
-                                className="td-drawer__group-btn"
-                                aria-expanded={expanded}
-                                onClick={() => toggleGroup(grp.id, expanded)}
-                              >
-                                <span className="td-drawer__group-left">
-                                  <span className="td-drawer__group-name">{grp.title}</span>
-                                  <span className="td-drawer__group-count">{grp.count}</span>
-                                </span>
-                                <span className="td-drawer__group-plus" aria-hidden="true">
-                                  {expanded ? '−' : '+'}
-                                </span>
-                              </button>
-
-                              {expanded && grp.items.length > 0 && (
-                                <div className="td-drawer__group-body">
-                                  <div className="td-drawer__chips">
-                                    {grp.items.map((p, pi) => (
-                                      <span
-                                        key={`${grp.id}-${pi}`}
-                                        className={`td-drawer__chip${p.isCalc ? ' td-drawer__chip--calc' : ''}`}
-                                        title={p.isCalc ? 'Calculated parameter' : p.code || p.name}
-                                      >
-                                        {p.name}
-                                        {p.unit ? ` (${p.unit})` : ''}
-                                        {p.isCalc ? ' · Calc' : ''}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
+                      <strong>Preparation:</strong> {prep}
                     </div>
                   )}
 

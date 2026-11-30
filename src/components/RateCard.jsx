@@ -46,14 +46,14 @@ export default function RateCard() {
     if (!catalog) return { all: 0, lpl: 0, crl: 0, ost: 0 };
     const allItems = [...catalog.packages, ...catalog.tests];
     let lpl = 0;
-    let crl = 0;
+    let crlOnly = 0;
     let ost = 0;
     allItems.forEach((it) => {
-      if (it.processedAt === 'CRL') crl += 1;
+      if (it.processedAt === 'CRL') crlOnly += 1;
       else if (it.processedAt === 'OST') ost += 1;
       else lpl += 1;
     });
-    return { all: allItems.length, lpl, crl, ost };
+    return { all: allItems.length, lpl, crl: lpl + crlOnly, ost };
   }, [catalog]);
 
   const filteredItems = useMemo(() => {
@@ -73,8 +73,12 @@ export default function RateCard() {
     const q = searchTerm.trim().toLowerCase();
 
     const matched = base.filter((item) => {
-      if (labFilter !== 'ALL' && item.processedAt !== labFilter) {
-        return false;
+      if (labFilter !== 'ALL') {
+        if (labFilter === 'CRL') {
+          if (item.processedAt !== 'LPL' && item.processedAt !== 'CRL') return false;
+        } else if (item.processedAt !== labFilter) {
+          return false;
+        }
       }
 
       if (selectedGroups.length > 0 && groupProductIds) {

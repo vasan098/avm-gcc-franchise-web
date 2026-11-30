@@ -282,7 +282,7 @@ export default function CartDrawer() {
                     </div>
                   )}
                   <span className="price-box__label">
-                    {summary.isDiscounted ? 'Patient Price' : `Total (${country.currency})`}
+                    {summary.isDiscounted ? 'Patient Price' : 'Total'}
                   </span>
                   <span className="price-box__amount">{money(summary.finalPrice)}</span>
                 </div>
