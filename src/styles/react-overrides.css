@@ -430,16 +430,16 @@ div[id] {
   border: 1.5px solid #93C5FD;
 }
 
-/* Clean two-row Rate Card controls bar: Row 1 = Lab & View pills, Row 2 = Search & Tools */
+/* Single-row Rate Card controls bar: Lab & View pills + Search + Filters + Count */
 .rl-card-container {
-  padding: 14px 16px !important;
+  padding: 12px 16px !important;
 }
 
 .rl-controls {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
   gap: 10px !important;
   padding: 0 !important;
   border-bottom: none !important;
@@ -449,11 +449,10 @@ div[id] {
 .rl-controls__nav {
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: wrap !important;
-  gap: 10px !important;
-  width: 100% !important;
-  flex: none !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
 }
 
 .rl-nav-divider {
@@ -463,16 +462,16 @@ div[id] {
 .rl-controls__tools {
   display: flex !important;
   align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 10px !important;
-  width: 100% !important;
-  flex: none !important;
-  min-width: 0 !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: auto !important;
+  flex: 1 1 260px !important;
+  min-width: 240px !important;
 }
 
 .rl-controls__tools .rl-search {
-  flex: 1 1 260px !important;
-  min-width: 200px !important;
+  flex: 1 1 160px !important;
+  min-width: 140px !important;
 }
 
 .rl-controls__tools .rl-sort select {
@@ -769,13 +768,15 @@ div[id] {
 @media (min-width: 1100px) {
   .rl-table--full .rl-head,
   .rl-table--full .rl-row {
-    grid-template-columns: minmax(175px, 1.8fr) 92px 84px minmax(92px, 0.9fr) minmax(84px, 0.8fr) 92px 68px 58px 76px 76px 82px 44px !important;
-    column-gap: 8px !important;
+    grid-template-columns: minmax(170px, 1.7fr) 92px 84px minmax(88px, 0.85fr) minmax(82px, 0.75fr) 92px 72px 58px 88px 92px 92px 44px !important;
+    column-gap: 10px !important;
     align-items: center !important;
+    padding-left: var(--space-4) !important;
+    padding-right: var(--space-4) !important;
   }
 
-  .rl-table--full .rl-head > span:nth-child(1),
-  .rl-table--full .rl-head > span:nth-child(2),
+  .rl-table--full .rl-head > *:nth-child(1),
+  .rl-table--full .rl-head > *:nth-child(2),
   .rl-table--full .rl-row > div:nth-child(1),
   .rl-table--full .rl-row > div:nth-child(2) {
     justify-self: stretch !important;
@@ -783,12 +784,12 @@ div[id] {
     min-width: 0;
   }
 
-  .rl-table--full .rl-head > span:nth-child(3),
-  .rl-table--full .rl-head > span:nth-child(4),
-  .rl-table--full .rl-head > span:nth-child(5),
-  .rl-table--full .rl-head > span:nth-child(6),
-  .rl-table--full .rl-head > span:nth-child(7),
-  .rl-table--full .rl-head > span:nth-child(8),
+  .rl-table--full .rl-head > *:nth-child(3),
+  .rl-table--full .rl-head > *:nth-child(4),
+  .rl-table--full .rl-head > *:nth-child(5),
+  .rl-table--full .rl-head > *:nth-child(6),
+  .rl-table--full .rl-head > *:nth-child(7),
+  .rl-table--full .rl-head > *:nth-child(8),
   .rl-table--full .rl-row > .col-cat,
   .rl-table--full .rl-row > .col-sample,
   .rl-table--full .rl-row > .col-tech,
@@ -801,9 +802,9 @@ div[id] {
     max-width: 100%;
   }
 
-  .rl-table--full .rl-head > span:nth-child(9),
-  .rl-table--full .rl-head > span:nth-child(10),
-  .rl-table--full .rl-head > span:nth-child(11),
+  .rl-table--full .rl-head > *:nth-child(9),
+  .rl-table--full .rl-head > *:nth-child(10),
+  .rl-table--full .rl-head > *:nth-child(11),
   .rl-table--full .rl-row > .cell-price,
   .rl-table--full .rl-row > .cell-margin-wrap {
     width: 100% !important;
@@ -826,7 +827,7 @@ div[id] {
     text-align: right !important;
   }
 
-  .rl-table--full .rl-head > span:nth-child(12),
+  .rl-table--full .rl-head > *:nth-child(12),
   .rl-table--full .rl-row > .cell-action {
     justify-self: center !important;
   }
@@ -1493,11 +1494,11 @@ div[id] {
   }
 }
 
-/* Fix scroll trap in Rate Card: let the main page scroll naturally from anywhere */
+/* Inner scrollable Rate Card body (no scroll trap: overscroll-behavior: auto) */
 .rl-body {
-  max-height: none !important;
-  min-height: 0 !important;
-  overflow-y: visible !important;
+  max-height: 620px !important;
+  min-height: 240px !important;
+  overflow-y: auto !important;
   overscroll-behavior: auto !important;
   scrollbar-gutter: auto !important;
 }
@@ -1618,4 +1619,232 @@ div[id] {
 .td-drawer__included-btn:focus-visible {
   outline: 2px solid #6366F1;
   outline-offset: 2px;
+}
+
+/* Sortable column header buttons in Rate Card */
+.rl-head-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+.rl-head-sort:hover {
+  color: #C7D2FE;
+}
+
+.rl-head-sort.is-active {
+  color: #38BDF8;
+}
+
+.rl-head-sort__icon {
+  font-size: 9.5px;
+  opacity: 0.6;
+  line-height: 1;
+}
+
+.rl-head-sort.is-active .rl-head-sort__icon,
+.rl-head-sort:hover .rl-head-sort__icon {
+  opacity: 1;
+}
+
+.rl-head-sort--left {
+  justify-content: flex-start;
+  justify-self: stretch !important;
+}
+
+.rl-head-sort--center {
+  justify-content: center;
+  justify-self: center !important;
+}
+
+.rl-head-sort--right {
+  justify-content: flex-end;
+  justify-self: stretch !important;
+  width: 100%;
+}
+
+/* 10-column grid when Profiles view hides Sample Type & Technology */
+@media (min-width: 1100px) {
+  .rl-table--full.rl-table--no-sample-tech .rl-head,
+  .rl-table--full.rl-table--no-sample-tech .rl-row {
+    grid-template-columns: minmax(210px, 2fr) 114px 104px 104px 80px 70px 104px 104px 110px 48px !important;
+    column-gap: 10px !important;
+  }
+
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(3),
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(4),
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(5),
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(6) {
+    justify-self: center !important;
+    text-align: center !important;
+  }
+
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(7),
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(8),
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(9) {
+    width: 100% !important;
+    justify-self: stretch !important;
+    text-align: right !important;
+  }
+
+  .rl-table--full.rl-table--no-sample-tech .rl-head > *:nth-child(10) {
+    justify-self: center !important;
+  }
+}
+
+/* Keep sticky header disabled when .rl-body scrolls internally (head sits fixed above .rl-body) */
+.rl-table--full .rl-head {
+  position: relative !important;
+  top: auto !important;
+}
+
+/* Footer bar under table: Show 25/50/100 selector + Pagination */
+.rl-foot__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+
+.rl-foot__bar .rl-sort select {
+  height: 36px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234F46E5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1E1B4B;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+@media (max-width: 768px) {
+  .rl-body {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+}
+
+/* Royal Gulf Jewel theme highlight for Profile / Test Details Drawer header & CTA */
+.cart-drawer[aria-label="Test and profile details"] .cart-head {
+  background: linear-gradient(90deg, #171242 0%, #2C1E7A 55%, #1D3582 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+}
+
+.cart-drawer[aria-label="Test and profile details"] .cart-head h3 {
+  color: #fff !important;
+}
+
+.cart-drawer[aria-label="Test and profile details"] .cart-close {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #fff !important;
+}
+
+.cart-drawer[aria-label="Test and profile details"] .cart-close:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+
+.td-drawer__count-badge,
+.td-drawer__group-count {
+  background: #EEF2FF !important;
+  color: #4338CA !important;
+}
+
+.td-drawer__group-name {
+  color: #312E81 !important;
+}
+
+.td-drawer__groups {
+  border-left-color: #C7D2FE !important;
+}
+
+.td-drawer__cta {
+  background: linear-gradient(135deg, #4F46E5, #7C3AED) !important;
+  box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.5) !important;
+}
+
+.td-drawer__cta:hover {
+  background: linear-gradient(135deg, #4338CA, #6D28D9) !important;
+}
+
+.td-drawer__cta.is-added {
+  background: #EEF2FF !important;
+  color: #4338CA !important;
+  border: 1.5px solid #A5B4FC !important;
+  box-shadow: none !important;
+}
+
+/* Royal Gulf Jewel theme highlight for Rate Card table footer */
+.rl-table--full .rl-foot {
+  background: linear-gradient(90deg, #171242 0%, #2C1E7A 55%, #1D3582 100%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  padding: 14px 18px !important;
+  gap: 10px !important;
+}
+
+.rl-table--full .rl-foot .pagination span {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.rl-table--full .rl-foot .page-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #fff !important;
+}
+
+.rl-table--full .rl-foot .page-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.rl-table--full .rl-foot .rl-sort select {
+  height: 36px !important;
+  padding: 0 32px 0 14px !important;
+  border-radius: 10px !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 14px 14px !important;
+}
+
+.rl-table--full .rl-foot .rl-sort select option {
+  color: #0F172A;
+  background: #fff;
+}
+
+.rl-table--full .rl-foot .rl-disclaimer {
+  color: rgba(224, 231, 255, 0.88) !important;
+}
+
+.rl-table--full .rl-foot .rl-disclaimer strong {
+  color: #fff !important;
+}
+
+.rl-table--full .rl-foot .pc-note__icon {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
 }

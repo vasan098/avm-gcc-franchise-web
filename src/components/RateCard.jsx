@@ -147,13 +147,39 @@ export default function RateCard() {
       return true;
     });
 
+    const parseTatHours = (item) => {
+      const t = String(item.tat || '').toLowerCase();
+      const num = parseFloat(t);
+      if (!Number.isFinite(num)) return Number.MAX_SAFE_INTEGER;
+      if (t.includes('day')) return num * 24;
+      return num;
+    };
+
     const sorted = [...matched];
-    if (sortMode === 'name') {
+    if (sortMode === 'name-asc' || sortMode === 'name') {
       sorted.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortMode === 'name-desc') {
+      sorted.sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sortMode === 'code-asc') {
+      sorted.sort((a, b) => String(a.displayCode || '').localeCompare(String(b.displayCode || '')));
+    } else if (sortMode === 'code-desc') {
+      sorted.sort((a, b) => String(b.displayCode || '').localeCompare(String(a.displayCode || '')));
+    } else if (sortMode === 'tat-asc') {
+      sorted.sort((a, b) => parseTatHours(a) - parseTatHours(b));
+    } else if (sortMode === 'tat-desc') {
+      sorted.sort((a, b) => parseTatHours(b) - parseTatHours(a));
+    } else if (sortMode === 'b2b-asc') {
+      sorted.sort((a, b) => (a.b2b || 0) - (b.b2b || 0));
+    } else if (sortMode === 'b2b-desc') {
+      sorted.sort((a, b) => (b.b2b || 0) - (a.b2b || 0));
     } else if (sortMode === 'b2c-asc') {
       sorted.sort((a, b) => (a.b2c || 0) - (b.b2c || 0));
     } else if (sortMode === 'b2c-desc') {
       sorted.sort((a, b) => (b.b2c || 0) - (a.b2c || 0));
+    } else if (sortMode === 'pcclm-asc') {
+      sorted.sort((a, b) => (a.pcclm || 0) - (b.pcclm || 0));
+    } else if (sortMode === 'pcclm-desc') {
+      sorted.sort((a, b) => (b.pcclm || 0) - (a.pcclm || 0));
     } else {
       sorted.sort((a, b) => (a.sr || 0) - (b.sr || 0));
     }
@@ -199,6 +225,21 @@ export default function RateCard() {
   const handleViewClick = (view) => {
     setViewMode(view);
     setCurrentPage(1);
+  };
+
+  const showSampleTech = viewMode !== 'profiles';
+
+  const toggleHeaderSort = (field) => {
+    setCurrentPage(1);
+    if (sortMode === `${field}-asc`) setSortMode(`${field}-desc`);
+    else if (sortMode === `${field}-desc`) setSortMode('sr');
+    else setSortMode(`${field}-asc`);
+  };
+
+  const sortArrow = (field) => {
+    if (sortMode === `${field}-asc`) return '▲';
+    if (sortMode === `${field}-desc`) return '▼';
+    return '⇅';
   };
 
   return (
@@ -327,37 +368,6 @@ export default function RateCard() {
                     <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
                   </button>
 
-                  <div className="rl-sort">
-                    <select
-                      aria-label="Sort results"
-                      value={sortMode}
-                      onChange={(e) => {
-                        setSortMode(e.target.value);
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <option value="sr">Sort: Default</option>
-                      <option value="name">Name A–Z</option>
-                      <option value="b2c-asc">Price: Low to High</option>
-                      <option value="b2c-desc">Price: High to Low</option>
-                    </select>
-                  </div>
-
-                  <div className="rl-sort rl-sort--pagesize">
-                    <select
-                      aria-label="Results per page"
-                      value={pageSize}
-                      onChange={(e) => {
-                        setPageSize(Number(e.target.value));
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <option value={25}>Show 25</option>
-                      <option value={50}>Show 50</option>
-                      <option value={100}>Show 100</option>
-                    </select>
-                  </div>
-
                   <span className="rl-count rl-count--inline">
                     {catalogLoading || isFilterLoading
                       ? 'Loading…'
@@ -476,19 +486,61 @@ export default function RateCard() {
             </div>
           </div>
 
-          <div className="rl-table rl-table--full">
+          <div className={`rl-table rl-table--full${showSampleTech ? '' : ' rl-table--no-sample-tech'}`}>
             <div className="rl-head">
-              <span>Test / Profile</span>
-              <span>Code</span>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--left${sortMode.startsWith('name-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('name')}
+              >
+                <span>Test / Profile</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('name')}</span>
+              </button>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--left${sortMode.startsWith('code-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('code')}
+              >
+                <span>Code</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('code')}</span>
+              </button>
               <span className="col-cat">Category</span>
-              <span className="col-sample">Sample Type</span>
-              <span className="col-tech">Technology</span>
+              {showSampleTech && <span className="col-sample">Sample Type</span>}
+              {showSampleTech && <span className="col-tech">Technology</span>}
               <span className="col-fast">Fasting</span>
-              <span className="col-tat">TAT</span>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--center col-tat${sortMode.startsWith('tat-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('tat')}
+              >
+                <span>TAT</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('tat')}</span>
+              </button>
               <span>Lab</span>
-              <span>B2B</span>
-              <span>B2C</span>
-              <span>PCCLM</span>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--right${sortMode.startsWith('b2b-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('b2b')}
+              >
+                <span>B2B</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('b2b')}</span>
+              </button>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--right${sortMode.startsWith('b2c-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('b2c')}
+              >
+                <span>B2C</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('b2c')}</span>
+              </button>
+              <button
+                type="button"
+                className={`rl-head-sort rl-head-sort--right${sortMode.startsWith('pcclm-') ? ' is-active' : ''}`}
+                onClick={() => toggleHeaderSort('pcclm')}
+              >
+                <span>PCCLM</span>
+                <span className="rl-head-sort__icon" aria-hidden="true">{sortArrow('pcclm')}</span>
+              </button>
               <span />
             </div>
 
@@ -563,17 +615,21 @@ export default function RateCard() {
                         </span>
                       </div>
 
-                      <div className="col-sample">
-                        <span className="rl-meta-val" title={item.sampleType || '—'}>
-                          {item.sampleType || '—'}
-                        </span>
-                      </div>
+                      {showSampleTech && (
+                        <div className="col-sample">
+                          <span className="rl-meta-val" title={item.sampleType || '—'}>
+                            {item.sampleType || '—'}
+                          </span>
+                        </div>
+                      )}
 
-                      <div className="col-tech">
-                        <span className="rl-meta-val" title={item.technology || '—'}>
-                          {item.technology || '—'}
-                        </span>
-                      </div>
+                      {showSampleTech && (
+                        <div className="col-tech">
+                          <span className="rl-meta-val" title={item.technology || '—'}>
+                            {item.technology || '—'}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="col-fast">
                         <span className={`rl-fast-pill ${item.isFasting ? 'is-fasting' : 'is-nonfasting'}`}>
@@ -640,40 +696,46 @@ export default function RateCard() {
             </div>
 
             <div className="rl-foot">
-              {totalPages > 1 && (
-                <div className="pagination">
-                  <button
-                    type="button"
-                    className="page-btn"
-                    disabled={safePage <= 1}
-                    onClick={() => setCurrentPage(safePage - 1)}
+              <div className="rl-foot__bar">
+                <div className="rl-sort rl-sort--pagesize">
+                  <select
+                    aria-label="Results per page"
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
                   >
-                    ← Prev
-                  </button>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ax-muted)', padding: '0 10px' }}>
-                    Page {safePage} of {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="page-btn"
-                    disabled={safePage >= totalPages}
-                    onClick={() => setCurrentPage(safePage + 1)}
-                  >
-                    Next →
-                  </button>
+                    <option value={25}>Show 25</option>
+                    <option value={50}>Show 50</option>
+                    <option value={100}>Show 100</option>
+                  </select>
                 </div>
-              )}
 
-              <p className="rl-disclaimer">
-                <span
-                  className="pc-note__icon"
-                  style={{ background: '#2432A8', color: '#fff', fontWeight: 700 }}
-                  aria-hidden="true"
-                >
-                  i
-                </span>
-                Official diagnostic rates in <strong>{country.currency}</strong>. Sample collection and reporting timelines vary by test.
-              </p>
+                {totalPages > 1 && (
+                  <div className="pagination">
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safePage <= 1}
+                      onClick={() => setCurrentPage(safePage - 1)}
+                    >
+                      ← Prev
+                    </button>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ax-muted)', padding: '0 10px' }}>
+                      Page {safePage} of {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setCurrentPage(safePage + 1)}
+                    >
+                      Next →
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
