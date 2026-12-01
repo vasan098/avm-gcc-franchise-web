@@ -894,7 +894,7 @@ div[id] {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
-    padding: 8px 0 !important;
+    padding: 8px 12px !important;
     min-height: 60px !important;
   }
 
@@ -1944,22 +1944,44 @@ div[id] {
     padding: 0 !important;
   }
 
-  /* Crisp HPD & SARC tables on mobile */
+  /* Crisp HPD & SARC tables on mobile — all 5 columns fit inside 390px cleanly */
   .ax-sarc-table-wrap {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
   }
 
   .ax-sarc-table th {
-    padding: 10px 10px !important;
-    font-size: 10.5px !important;
-    white-space: nowrap !important;
+    padding: 9px 6px !important;
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
   }
 
   .ax-sarc-table td {
-    padding: 11px 10px !important;
-    font-size: 13px !important;
+    padding: 10px 6px !important;
+    font-size: 12px !important;
     white-space: nowrap !important;
+  }
+
+  .ax-sarc-table--wide .ax-margin-badge {
+    padding: 3px 6px !important;
+    font-size: 11px !important;
+  }
+
+  /* Fix native select vertical centering & prevent duplicate arrow in navbar/form selects */
+  .ax-country-select select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: none !important;
+    line-height: 34px !important;
+    height: 34px !important;
+  }
+
+  .reg-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
   }
 
   /* Clean aligned banner eyebrow pills on mobile */

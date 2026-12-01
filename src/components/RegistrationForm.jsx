@@ -255,7 +255,7 @@ export default function RegistrationForm() {
                           }}
                           required
                         >
-                          <option value="">Select GCC city ({rc.short})</option>
+                          <option value="">Select city ({rc.short.split(' · ')[0]})</option>
                           {rc.cities.map((cName) => (
                             <option key={cName} value={cName}>
                               {cName}
