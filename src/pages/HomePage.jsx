@@ -107,15 +107,15 @@ export default function HomePage() {
               <div className="ax-hero__specs">
                 <span className="ax-hero__spec">
                   <span className="ax-hero__dot" />
-                  <b>CAP / NABL</b> accredited processing
+                  <b>CAP / NABL</b> Accredited Processing
                 </span>
                 <span className="ax-hero__spec">
                   <span className="ax-hero__dot" />
-                  <b>5 Live GCC Hubs</b> · real-time API
+                  <b>5 Live GCC Hubs</b> · Real-Time API
                 </span>
                 <span className="ax-hero__spec">
                   <span className="ax-hero__dot" />
-                  <b>Zero</b> franchisee fee
+                  <b>Zero</b> Franchisee Fee
                 </span>
               </div>
             </div>
