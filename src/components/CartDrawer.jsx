@@ -274,17 +274,19 @@ export default function CartDrawer() {
                   </div>
                 )}
 
-                <div className="price-box" style={{ display: 'flex' }}>
+                <div className="price-box">
                   {summary.isDiscounted && (
                     <div className="price-box__original-row">
                       <span className="price-box__original-label">Original</span>
                       <span className="price-box__original-amount">{money(summary.original)}</span>
                     </div>
                   )}
-                  <span className="price-box__label">
-                    {summary.isDiscounted ? 'Patient Price' : 'Total'}
-                  </span>
-                  <span className="price-box__amount">{money(summary.finalPrice)}</span>
+                  <div className="price-box__main-row">
+                    <span className="price-box__label">
+                      {summary.isDiscounted ? 'Patient Price' : 'Total'}
+                    </span>
+                    <span className="price-box__amount">{money(summary.finalPrice)}</span>
+                  </div>
                 </div>
               </div>
 
