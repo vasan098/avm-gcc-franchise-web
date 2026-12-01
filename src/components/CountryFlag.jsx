@@ -33,17 +33,19 @@ export default function CountryFlag({ code, size = 24, className = '' }) {
     return (
       <svg {...common}>
         <rect width="30" height="20" fill="#006C35" />
-        {/* Stylized white Shahada script bars + sword */}
+        {/* Official-style Saudi Shahada calligraphy silhouette + sword */}
         <path
-          d="M7 7.2h16M8.5 9.6h13M10 11.8h10"
+          d="M6.2 7.6c0.8 0 1.2-0.9 1.6-1.6 0.3 0.7 0.7 1.6 1.5 1.6 0.6 0 1-0.5 1.3-1.1 0.4 0.6 0.9 1.1 1.6 1.1 0.8 0 1.3-0.8 1.7-1.6 0.3 0.8 0.9 1.6 1.8 1.6 0.8 0 1.4-0.6 1.8-1.4 0.4 0.8 1 1.4 1.8 1.4 0.9 0 1.5-0.8 2-1.6 0.4 0.8 0.9 1.6 1.9 1.6M6.8 10.6c1.1 0 1.7-0.8 2.3-1.3 0.6 0.5 1.2 1.3 2.2 1.3 1 0 1.6-0.7 2.2-1.3 0.6 0.6 1.2 1.3 2.3 1.3 1 0 1.6-0.7 2.2-1.3 0.6 0.6 1.3 1.3 2.4 1.3 1 0 1.7-0.7 2.6-1.3"
           stroke="#FFFFFF"
-          strokeWidth="1.25"
+          strokeWidth="1.05"
           strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
         />
         <path
-          d="M8 14.8h13.5M20.5 13.7l1.8 1.1-1.8 1.1"
+          d="M7.2 14.3h14.8M22 14.3l-1.9-1.1M22 14.3l-1.9 1.1M8.2 13.3v2"
           stroke="#FFFFFF"
-          strokeWidth="1.2"
+          strokeWidth="1.25"
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"

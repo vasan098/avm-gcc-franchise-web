@@ -1984,20 +1984,20 @@ div[id] {
     -moz-appearance: none !important;
   }
 
-  /* Clean aligned banner eyebrow pills on mobile */
+  /* Clean single-line-friendly banner eyebrow pills on mobile */
   .ax-eyebrow {
-    font-size: 10px !important;
-    letter-spacing: 0.08em !important;
-    line-height: 1.4 !important;
-    padding: 6px 12px !important;
-    border-radius: 14px !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.05em !important;
+    line-height: 1.35 !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
     max-width: 100% !important;
-    align-items: flex-start !important;
+    align-items: center !important;
     text-align: left !important;
   }
 
   .ax-eyebrow::before {
-    margin-top: 3px !important;
+    margin-top: 0 !important;
   }
 }
 
@@ -2127,4 +2127,137 @@ div[id] {
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
+}
+
+/* ==========================================================================
+   PROFESSIONAL ENTERPRISE TYPOGRAPHY, ZERO SECTION GAPS & ACTIVE COUNTRY HIGHLIGHT
+   ========================================================================== */
+:root {
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  --font-serif: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
+}
+
+body {
+  font-family: var(--font-body) !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .ax-hero__title, .ax-page-hero h1, .section-head h2 {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.025em;
+}
+
+/* Remove cursive/italic "AI slop" serif styling — use crisp bold accent sans-serif */
+.ax-serif {
+  font-family: var(--font-display) !important;
+  font-style: normal !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Use clean Inter (with tabular-nums) instead of monospace for UI labels, dropdowns, prices & table headers */
+.ax-eyebrow,
+.ax-brand__region strong,
+.ax-country-select select,
+.ax-market-panel__title,
+.ax-market-panel__active,
+.ax-market-row__cur,
+.ax-tier-tile__code,
+.rl-head,
+.fr-head.fr-panels-head,
+.cell-price,
+.cell-b2b,
+.cell-b2c,
+.cell-margin,
+.fr-price,
+.cart-item__price {
+  font-family: var(--font-body) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ax-eyebrow {
+  letter-spacing: 0.06em !important;
+  font-weight: 700 !important;
+}
+
+.rl-head,
+.fr-head.fr-panels-head {
+  font-size: 11.5px !important;
+  letter-spacing: 0.04em !important;
+  font-weight: 700 !important;
+}
+
+/* Keep monospace strictly for diagnostic test codes */
+.cell-code,
+.td-drawer__code {
+  font-family: var(--font-mono) !important;
+}
+
+/* Highlight active selected country inside Hero banner & Location selector card */
+.ax-hero-country-active {
+  color: #FDE047 !important;
+  font-weight: 700 !important;
+  background: rgba(253, 224, 71, 0.14);
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(253, 224, 71, 0.32);
+  white-space: nowrap;
+}
+
+.ax-market-row.is-active {
+  background: #EEF2FF !important;
+  border-color: #818CF8 !important;
+  box-shadow: inset 4px 0 0 #4F46E5 !important;
+}
+
+.ax-market-row.is-active .ax-market-row__name {
+  color: #312E81 !important;
+  font-weight: 800 !important;
+}
+
+.ax-market-row.is-active .ax-market-row__cur {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+}
+
+/* Eliminate excessive empty vertical gaps between sections */
+.ax-hero {
+  padding-top: 28px !important;
+  padding-bottom: 28px !important;
+}
+
+.ax-page-hero {
+  padding-top: 32px !important;
+  padding-bottom: 32px !important;
+}
+
+.ratelist,
+.ratelist--page {
+  padding-top: 28px !important;
+  padding-bottom: 28px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.ratelist .section-head {
+  margin-top: 0 !important;
+  margin-bottom: 18px !important;
+}
+
+.ax-section,
+.ax-register-section,
+section.section {
+  padding-top: 32px !important;
+  padding-bottom: 32px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.ax-footer {
+  margin-top: 0 !important;
 }

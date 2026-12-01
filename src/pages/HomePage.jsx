@@ -84,13 +84,17 @@ export default function HomePage() {
         <div className="wrap">
           <div className="ax-hero__top">
             <div>
-              <span className="ax-eyebrow">Gulf Cooperation Council · B2B Diagnostic Network</span>
+              <span className="ax-eyebrow">Gulf Countries · B2B Diagnostic Network</span>
               <h1 className="ax-hero__title">
                 Services at reagent cost, <span className="ax-serif">transparently priced</span> across the Gulf.
               </h1>
               <p className="ax-hero__lead">
-                One unified diagnostic ledger for clinics, laboratories, and hospitals across the UAE, Saudi Arabia,
-                Bahrain, and Oman — featuring live tests, ready-made clinical profiles, and instant pricing in{' '}
+                One unified diagnostic ledger for clinics, laboratories, and hospitals across the{' '}
+                <span className={country.code === 'AE' ? 'ax-hero-country-active' : undefined}>UAE</span>,{' '}
+                <span className={country.countryGroup === 'SA' ? 'ax-hero-country-active' : undefined}>Saudi Arabia</span>,{' '}
+                <span className={country.code === 'BH' ? 'ax-hero-country-active' : undefined}>Bahrain</span>, and{' '}
+                <span className={country.code === 'OM' ? 'ax-hero-country-active' : undefined}>Oman</span> — currently
+                viewing <b className="ax-hero-country-active">{country.locationLabel}</b> with live pricing in{' '}
                 <b>{country.currency}</b>.
               </p>
               <div className="ax-hero__ctas">
