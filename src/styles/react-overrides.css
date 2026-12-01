@@ -2197,21 +2197,25 @@ h1, h2, h3, h4, .ax-hero__title, .ax-page-hero h1, .section-head h2 {
   font-family: var(--font-mono) !important;
 }
 
-/* Highlight active selected country inside Hero banner & Location selector card */
+/* Highlight active selected country & flag inside Hero banner with clean theme indigo/violet */
 .ax-hero-country-active {
-  color: #FDE047 !important;
+  color: #FFFFFF !important;
   font-weight: 700 !important;
-  background: rgba(253, 224, 71, 0.14);
-  padding: 1px 6px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.42), rgba(147, 51, 234, 0.42));
+  padding: 2px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(253, 224, 71, 0.32);
+  border: 1px solid rgba(196, 181, 253, 0.55);
   white-space: nowrap;
 }
 
 .ax-market-row.is-active {
-  background: #EEF2FF !important;
+  background: linear-gradient(90deg, #EEF2FF 0%, #F5F3FF 100%) !important;
   border-color: #818CF8 !important;
   box-shadow: inset 4px 0 0 #4F46E5 !important;
+}
+
+.ax-market-row.is-active .gcc-flag-svg {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #6366F1 !important;
 }
 
 .ax-market-row.is-active .ax-market-row__name {
@@ -2220,9 +2224,9 @@ h1, h2, h3, h4, .ax-hero__title, .ax-page-hero h1, .section-head h2 {
 }
 
 .ax-market-row.is-active .ax-market-row__cur {
-  background: #4F46E5 !important;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED) !important;
   color: #FFFFFF !important;
-  border-color: #4F46E5 !important;
+  border-color: transparent !important;
 }
 
 /* Eliminate excessive empty vertical gaps between sections */
@@ -2260,4 +2264,20 @@ section.section {
 
 .ax-footer {
   margin-top: 0 !important;
+}
+
+/* Clean matched corner radius on Rate Card controls & table (no white square corner peeking behind curved navy header) */
+.rl-card-container {
+  border-radius: var(--ax-r) !important;
+  margin-bottom: 10px !important;
+}
+
+.rl-table--full {
+  border-radius: var(--ax-r) !important;
+  border-top: 1px solid var(--ax-border) !important;
+  overflow: hidden !important;
+}
+
+.rl-table--full .rl-head {
+  border-radius: 0 !important;
 }
