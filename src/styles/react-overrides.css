@@ -1568,16 +1568,9 @@ div[id] {
   }
 }
 
-/* Sticky Rate Card table header row right below the fixed navbar */
+/* Rate Card table container — clean non-shaking flex layout */
 .rl-table--full {
-  overflow: visible !important;
-}
-
-.rl-table--full .rl-head {
-  position: sticky !important;
-  top: 72px !important;
-  z-index: 35 !important;
-  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25);
+  overflow: hidden !important;
 }
 
 /* Price range Min / Max inputs in FiltersDrawer */
@@ -1734,10 +1727,26 @@ div[id] {
   }
 }
 
-/* Keep sticky header disabled when .rl-body scrolls internally (head sits fixed above .rl-body) */
+/* Keep table header rock-solid above internal scrolling .rl-body (no scroll jitter/shaking) */
 .rl-table--full .rl-head {
   position: relative !important;
   top: auto !important;
+  flex: 0 0 auto !important;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.22);
+}
+
+.rl-table--full .rl-body {
+  transform: translateZ(0);
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  .rl-shell > .fr-sticky-controls {
+    position: relative !important;
+    top: auto !important;
+  }
 }
 
 /* Footer bar under table: Show 25/50/100 selector + Pagination */
@@ -1878,4 +1887,94 @@ div[id] {
 .rl-table--full .rl-foot .pc-note__icon {
   background: rgba(255, 255, 255, 0.2) !important;
   color: #fff !important;
+}
+
+/* ==========================================================================
+   MOBILE VIEW POLISH: Floating nav menu, zero header gap, HPD nowrap, eyebrow dots
+   ========================================================================== */
+@media (max-width: 1280px) {
+  .ax-header .ax-nav {
+    position: relative !important;
+  }
+
+  .ax-links {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 12px !important;
+    left: auto !important;
+    width: min(250px, calc(100vw - 24px)) !important;
+    z-index: 90 !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    background: #FFFFFF !important;
+    border: 1px solid var(--ax-border-strong) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 18px 42px -10px rgba(23, 18, 66, 0.3) !important;
+  }
+}
+
+/* Keep HPD values ("1 hr", "2 hrs", "16 hrs") on a single clean line */
+.ax-sarc-table th:first-child,
+.ax-sarc-table td:first-child {
+  white-space: nowrap !important;
+}
+
+/* Prevent eyebrow banner dot from squishing or misaligning on multi-line mobile pills */
+.ax-eyebrow::before {
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 768px) {
+  /* No gap behind Rate Card controls/header on mobile */
+  .rl-shell > .fr-sticky-controls {
+    position: relative !important;
+    top: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .rl-card-container {
+    border-radius: var(--ax-r) var(--ax-r) 0 0 !important;
+  }
+
+  /* Clean mobile Lab pill without extra outer green box */
+  .rl-table--full .rl-row > .cell-lab-wrap {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  /* Crisp HPD & SARC tables on mobile */
+  .ax-sarc-table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ax-sarc-table th {
+    padding: 10px 10px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+  }
+
+  .ax-sarc-table td {
+    padding: 11px 10px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Clean aligned banner eyebrow pills on mobile */
+  .ax-eyebrow {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+    line-height: 1.4 !important;
+    padding: 6px 12px !important;
+    border-radius: 14px !important;
+    max-width: 100% !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  .ax-eyebrow::before {
+    margin-top: 3px !important;
+  }
 }

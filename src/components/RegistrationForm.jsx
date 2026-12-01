@@ -228,7 +228,7 @@ export default function RegistrationForm() {
                             const c = COUNTRIES[k];
                             return (
                               <option key={k} value={k}>
-                                {c.flag} {c.locationLabel}
+                                {c.flag} {c.short}
                               </option>
                             );
                           })}
