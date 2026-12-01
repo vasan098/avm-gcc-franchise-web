@@ -81,7 +81,7 @@ export default function MfcPage() {
             <h2>Understanding the Master Franchisee &amp; B2B Model</h2>
             <p>
               A straightforward partnership linking independent marketers and healthcare connectors with clinics, labs,
-              and AVMLabs’ automated network. Minimum 10 BBC overall to be eligible for incentive.
+              and the AVMLabs automated network. Minimum 10 BBC overall to be eligible for incentive.
             </p>
           </div>
 
@@ -225,7 +225,7 @@ export default function MfcPage() {
                   className="ax-calc__slider"
                   min="20000"
                   max="150000"
-                  step="5000"
+                  step="20"
                   value={revPerBbc}
                   onChange={(e) => setRevPerBbc(Number(e.target.value))}
                 />

@@ -4,10 +4,9 @@ import { useApp } from '../context/AppContext';
 import CountryFlag from './CountryFlag';
 
 export default function RegistrationForm() {
-  const { countryKey } = useApp();
+  const { countryKey, setCountryKey } = useApp();
 
   const [formCountry, setFormCountry] = useState(countryKey);
-  const [countryTouched, setCountryTouched] = useState(false);
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [mobile, setMobile] = useState('');
@@ -19,8 +18,8 @@ export default function RegistrationForm() {
   const [submittedPayload, setSubmittedPayload] = useState(null);
 
   useEffect(() => {
-    if (!countryTouched) setFormCountry(countryKey);
-  }, [countryKey, countryTouched]);
+    setFormCountry(countryKey);
+  }, [countryKey]);
 
   const rc = COUNTRIES[formCountry] || COUNTRIES.AE;
 
@@ -216,8 +215,9 @@ export default function RegistrationForm() {
                           className="reg-input reg-select"
                           value={formCountry}
                           onChange={(e) => {
-                            setCountryTouched(true);
-                            setFormCountry(e.target.value);
+                            const next = e.target.value;
+                            setFormCountry(next);
+                            setCountryKey(next);
                             setCity('');
                             setErrors((p) => ({ ...p, city: '' }));
                           }}
@@ -314,7 +314,9 @@ export default function RegistrationForm() {
                   </div>
 
                   <div className="ax-reg-actions">
-                    <span className="ax-reg-note">No franchise deposit or commitment required.</span>
+                    <span className="ax-reg-note">
+                      <strong>Note:</strong> No franchise deposit or commitment required.
+                    </span>
                     <button type="submit" className="ax-btn ax-btn--primary" disabled={submitting}>
                       <span>{submitting ? 'Saving…' : 'Submit Registration'}</span>
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

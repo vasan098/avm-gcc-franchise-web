@@ -67,7 +67,7 @@ export default function FranchisePage() {
                 <li><span>Display the official <strong>AVMLabs name board</strong> at your centre</span></li>
                 <li><span>Receive <strong>company-generated leads</strong> in your city</span></li>
                 <li><span>Get verified &amp; listed on <strong>Google &amp; Meta</strong></span></li>
-                <li><span>Participate directly in <strong>AVMLabs’ progress &amp; growth</strong> across the GCC</span></li>
+                <li><span>Participate directly in <strong>AVMLabs progress &amp; growth</strong> across the GCC</span></li>
               </ul>
             </div>
 

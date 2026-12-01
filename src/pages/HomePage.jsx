@@ -93,9 +93,8 @@ export default function HomePage() {
                 <span className={country.code === 'AE' ? 'ax-hero-country-active' : undefined}>UAE</span>,{' '}
                 <span className={country.countryGroup === 'SA' ? 'ax-hero-country-active' : undefined}>Saudi Arabia</span>,{' '}
                 <span className={country.code === 'BH' ? 'ax-hero-country-active' : undefined}>Bahrain</span>, and{' '}
-                <span className={country.code === 'OM' ? 'ax-hero-country-active' : undefined}>Oman</span> — currently
-                viewing <b className="ax-hero-country-active">{country.locationLabel}</b> with live pricing in{' '}
-                <b>{country.currency}</b>.
+                <span className={country.code === 'OM' ? 'ax-hero-country-active' : undefined}>Oman</span>, featuring
+                live tests, ready-made clinical profiles, and instant pricing in <b>{country.currency}</b>.
               </p>
               <div className="ax-hero__ctas">
                 <a href="#ratelist" className="ax-btn ax-btn--primary">
