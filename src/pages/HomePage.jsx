@@ -4,6 +4,7 @@ import { COUNTRIES, COUNTRY_ORDER } from '../config/countries';
 import { useApp } from '../context/AppContext';
 import RateCard from '../components/RateCard';
 import RegistrationForm from '../components/RegistrationForm';
+import CountryFlag from '../components/CountryFlag';
 
 export default function HomePage() {
   const {
@@ -141,7 +142,7 @@ export default function HomePage() {
                       onClick={() => setCountryKey(key)}
                     >
                       <span className="ax-market-row__flag" aria-hidden="true">
-                        {c.flag}
+                        <CountryFlag code={c.countryGroup || c.code} size={28} />
                       </span>
                       <span>
                         <span className="ax-market-row__name">{c.locationLabel} · {c.locationCode}</span>

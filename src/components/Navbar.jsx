@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { COUNTRIES, COUNTRY_ORDER } from '../config/countries';
 import { useApp } from '../context/AppContext';
+import CountryFlag from './CountryFlag';
 
 export default function Navbar() {
   const { countryKey, country, setCountryKey, selectedTests, selectedPackages, setCartOpen } = useApp();
@@ -91,6 +92,9 @@ export default function Navbar() {
 
           <div className="ax-actions">
             <label className="ax-country-select" title="Switch GCC location and currency">
+              <span className="ax-country-select__flag" aria-hidden="true">
+                <CountryFlag code={country.countryGroup || country.code} size={18} />
+              </span>
               <select
                 aria-label="Country and currency"
                 value={countryKey}

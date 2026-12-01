@@ -2050,3 +2050,81 @@ div[id] {
   gap: 8px !important;
   margin-top: 10px !important;
 }
+
+/* Table footer bar: pagination centered, Show 25 aligned bottom-right */
+.rl-foot__bar {
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.rl-foot__pagesize {
+  justify-self: end !important;
+}
+
+@media (max-width: 640px) {
+  .rl-foot__bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .rl-foot__spacer {
+    display: none !important;
+  }
+
+  .rl-foot__pagesize {
+    margin-left: auto !important;
+  }
+}
+
+/* Inline SVG GCC flags (renders crisply on Windows Chrome, macOS, iOS, Android) */
+.ax-country-select__flag {
+  position: absolute !important;
+  left: 11px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  pointer-events: none !important;
+  z-index: 1;
+}
+
+.ax-country-select select {
+  padding-left: 36px !important;
+}
+
+@media (max-width: 768px) {
+  .ax-country-select__flag {
+    left: 9px !important;
+  }
+
+  .ax-country-select select {
+    padding-left: 32px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .ax-country-select__flag {
+    left: 8px !important;
+  }
+
+  .ax-country-select select {
+    padding-left: 30px !important;
+  }
+}
+
+.reg-input-icon--flag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ax-footer__countries button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}

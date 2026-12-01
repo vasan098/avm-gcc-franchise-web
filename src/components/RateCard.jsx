@@ -697,22 +697,9 @@ export default function RateCard() {
 
             <div className="rl-foot">
               <div className="rl-foot__bar">
-                <div className="rl-sort rl-sort--pagesize">
-                  <select
-                    aria-label="Results per page"
-                    value={pageSize}
-                    onChange={(e) => {
-                      setPageSize(Number(e.target.value));
-                      setCurrentPage(1);
-                    }}
-                  >
-                    <option value={25}>Show 25</option>
-                    <option value={50}>Show 50</option>
-                    <option value={100}>Show 100</option>
-                  </select>
-                </div>
+                <div className="rl-foot__spacer" aria-hidden="true" />
 
-                {totalPages > 1 && (
+                {totalPages > 1 ? (
                   <div className="pagination">
                     <button
                       type="button"
@@ -734,7 +721,24 @@ export default function RateCard() {
                       Next →
                     </button>
                   </div>
+                ) : (
+                  <div />
                 )}
+
+                <div className="rl-sort rl-sort--pagesize rl-foot__pagesize">
+                  <select
+                    aria-label="Results per page"
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value={25}>Show 25</option>
+                    <option value={50}>Show 50</option>
+                    <option value={100}>Show 100</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>

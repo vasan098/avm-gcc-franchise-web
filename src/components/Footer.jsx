@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CONTACT, COUNTRIES, COUNTRY_ORDER } from '../config/countries';
 import { useApp } from '../context/AppContext';
+import CountryFlag from './CountryFlag';
 
 export default function Footer() {
   const { country, countryKey, setCountryKey } = useApp();
@@ -76,7 +77,8 @@ export default function Footer() {
                       aria-pressed={isActive}
                       onClick={() => setCountryKey(key)}
                     >
-                      {c.flag} {c.locationLabel} ({c.currency})
+                      <CountryFlag code={c.countryGroup || c.code} size={18} />{' '}
+                      <span>{c.locationLabel} ({c.currency})</span>
                     </button>
                   </li>
                 );

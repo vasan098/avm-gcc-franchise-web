@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CONTACT, COUNTRIES, COUNTRY_ORDER, findAllowedGccCity } from '../config/countries';
 import { useApp } from '../context/AppContext';
+import CountryFlag from './CountryFlag';
 
 export default function RegistrationForm() {
   const { countryKey } = useApp();
@@ -207,11 +208,9 @@ export default function RegistrationForm() {
                         GCC Hub / Country <span className="required-star">*</span>
                       </label>
                       <div className="reg-input-wrap">
-                        <svg className="reg-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <circle cx="12" cy="12" r="10" />
-                          <path d="M2 12h20" />
-                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                        </svg>
+                        <span className="reg-input-icon reg-input-icon--flag" aria-hidden="true">
+                          <CountryFlag code={rc.countryGroup || rc.code} size={18} />
+                        </span>
                         <select
                           id="regCountry"
                           className="reg-input reg-select"
@@ -228,7 +227,7 @@ export default function RegistrationForm() {
                             const c = COUNTRIES[k];
                             return (
                               <option key={k} value={k}>
-                                {c.flag} {c.short}
+                                {c.short}
                               </option>
                             );
                           })}
