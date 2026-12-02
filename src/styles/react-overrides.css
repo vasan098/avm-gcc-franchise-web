@@ -2908,6 +2908,209 @@ section.section {
     line-height: 1.35 !important;
     max-width: 100% !important;
   }
+
+  /* PCCLM hero formula card: clean centered equation & balanced 2-col letter grid */
+  .ax-pcclm-equation {
+    padding: 18px 14px !important;
+    gap: 16px !important;
+  }
+
+  .ax-pcclm-formula {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .ax-pcclm-formula > span:nth-child(1) {
+    flex: 0 0 auto !important;
+  }
+
+  .ax-pcclm-formula > span:nth-child(2) {
+    flex: 0 0 100% !important;
+    text-align: center !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+  }
+
+  .ax-pcclm-pill {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  .ax-pcclm-letters {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .ax-pcclm-chip {
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  .ax-pcclm-chip:last-child {
+    grid-column: 1 / -1 !important;
+    justify-self: center !important;
+    width: auto !important;
+    min-width: 50% !important;
+  }
+
+  /* MFC Interactive Estimator: fix CSS Grid horizontal overflow & clipping on Android */
+  .mcc-calculator.ax-calc {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 20px 16px !important;
+    gap: 20px !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .ax-calc__controls,
+  .ax-calc__controls > div,
+  .ax-calc__outputs {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .ax-calc__controls {
+    gap: 18px !important;
+  }
+
+  .ax-calc__controls h3 {
+    font-size: 21px !important;
+    line-height: 1.25 !important;
+  }
+
+  .ax-calc__group-head {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px 10px !important;
+  }
+
+  .ax-calc__label {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    flex: 1 1 140px !important;
+    min-width: 0 !important;
+  }
+
+  .ax-calc__val {
+    font-size: 14.5px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ax-calc__slider {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .ax-calc__ticks {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 9.5px !important;
+    line-height: 1.3 !important;
+    width: 100% !important;
+  }
+
+  .ax-calc__ticks span:nth-child(2) {
+    text-align: center !important;
+  }
+
+  .ax-calc__ticks span:last-child {
+    text-align: right !important;
+  }
+
+  .ax-calc__presets {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .mcc-calc-preset-btn {
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 11.5px !important;
+    padding: 9px 12px !important;
+    white-space: normal !important;
+  }
+
+  .ax-calc__outputs {
+    padding: 16px 14px !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .ax-calc__out-row {
+    align-items: center !important;
+    gap: 10px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .ax-calc__out-row span {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .ax-calc__out-row b {
+    font-size: 16px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ax-calc__out-row--total b {
+    font-size: 21px !important;
+  }
+
+  /* MFC Institutional Backing 01-04 cards & Zero Investment box on mobile */
+  .ax-guidance-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
+
+  .ax-guidance-item {
+    padding: 16px 14px !important;
+    gap: 12px !important;
+    align-items: flex-start !important;
+  }
+
+  .ax-guidance-item__num {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ax-guidance-item h3 {
+    font-size: 15.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  .ax-guidance-item p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  .ax-zero-box {
+    padding: 24px 18px !important;
+  }
 }
 
 @media (max-width: 400px) {
