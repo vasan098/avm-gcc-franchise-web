@@ -28,7 +28,7 @@ export default function MfcPage() {
       <section className="ax-page-hero">
         <div className="wrap">
           <div className="ax-page-hero__single reveal in">
-            <span className="ax-eyebrow">Master Franchisee Code · Solopreneur Growth Model</span>
+            <span className="ax-eyebrow">Master Franchisee Code · Growth Model</span>
             <h1>
               AVMLabs <span className="ax-serif">MFC Model</span> — Build recurring diagnostic revenue.
             </h1>

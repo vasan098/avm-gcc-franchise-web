@@ -58,7 +58,7 @@ export default function SarcPage() {
       <section className="ax-page-hero">
         <div className="wrap">
           <div className="ax-page-hero__single reveal in">
-            <span className="ax-eyebrow">The Mathematics of Scale · Services At Reagent Cost</span>
+            <span className="ax-eyebrow">Mathematics of Scale · SARC Economics</span>
             <h1>
               Cost per test falls <span className="ax-serif">as volume rises.</span>
             </h1>

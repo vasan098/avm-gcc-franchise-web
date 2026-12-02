@@ -998,8 +998,10 @@ div[id] {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     width: 100% !important;
+    height: auto !important;
     padding: 3px !important;
     gap: 2px !important;
+    overflow: hidden !important;
   }
 
   .rl-lab-toggle__btn {
@@ -1016,7 +1018,19 @@ div[id] {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     width: 100% !important;
-    height: 36px !important;
+    height: auto !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+  }
+
+  .fr-view-toggle__btn {
+    height: auto !important;
+    padding: 7px 6px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    justify-content: center !important;
   }
 
   .rl-controls__tools {
@@ -2519,19 +2533,35 @@ section.section {
 
   .avm-m-hero {
     background: linear-gradient(160deg, #16133A 0%, #1E1A4B 100%);
-    padding: 24px 16px 68px;
+    padding: 24px 16px 26px;
     color: #FFFFFF;
   }
 
   .avm-m-eyebrow {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.48);
     font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #F59E0B;
-    margin-bottom: 10px;
+    color: #FDE68A;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.35);
+  }
+
+  .avm-m-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FBBF24;
+    box-shadow: 0 0 8px #FBBF24;
   }
 
   .avm-m-hero__title {
@@ -2561,15 +2591,15 @@ section.section {
 
   .avm-m-body {
     background: #F4F4FA;
-    padding: 0 14px 36px;
+    padding: 16px 14px 36px;
   }
 
   .avm-m-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: -44px;
-    margin-bottom: 18px;
+    margin-top: 0;
+    margin-bottom: 16px;
     position: relative;
     z-index: 2;
   }
@@ -2650,13 +2680,19 @@ section.section {
   }
 
   .avm-m-card__dim {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
     font-family: var(--font-mono);
     font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #6B6B99;
-    margin-bottom: 9px;
+    color: #3730A3;
+    margin-bottom: 10px;
   }
 
   .avm-m-card__grid {
@@ -2909,36 +2945,31 @@ section.section {
     max-width: 100% !important;
   }
 
-  /* PCCLM hero formula card: clean centered equation & balanced 2-col letter grid */
+  /* PCCLM hero formula card: single-line equation & balanced 2-col letter grid */
   .ax-pcclm-equation {
-    padding: 18px 14px !important;
-    gap: 16px !important;
+    padding: 16px 10px !important;
+    gap: 14px !important;
   }
 
   .ax-pcclm-formula {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 8px 6px !important;
-    font-size: 12px !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+    width: 100% !important;
   }
 
-  .ax-pcclm-formula > span:nth-child(1) {
-    flex: 0 0 auto !important;
-  }
-
-  .ax-pcclm-formula > span:nth-child(2) {
-    flex: 0 0 100% !important;
-    text-align: center !important;
-    font-size: 14px !important;
-    line-height: 1 !important;
-    color: rgba(255, 255, 255, 0.72) !important;
+  .ax-pcclm-formula > span {
+    flex: 0 1 auto !important;
+    white-space: nowrap !important;
   }
 
   .ax-pcclm-pill {
-    padding: 6px 12px !important;
-    font-size: 12px !important;
+    padding: 5px 7px !important;
+    font-size: 10px !important;
+    letter-spacing: -0.02em !important;
     white-space: nowrap !important;
   }
 
@@ -3118,5 +3149,15 @@ section.section {
     font-size: 9px !important;
     letter-spacing: 0.04em !important;
     padding: 5px 10px !important;
+  }
+
+  .ax-pcclm-formula {
+    gap: 3px !important;
+    font-size: 9px !important;
+  }
+
+  .ax-pcclm-pill {
+    padding: 4px 6px !important;
+    font-size: 9px !important;
   }
 }
