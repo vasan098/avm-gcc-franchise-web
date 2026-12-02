@@ -2762,6 +2762,76 @@ section.section {
   }
 }
 
+/* SARC tables: balanced columns & seamless header gradient on both desktop and mobile */
+.ax-sarc-card .ax-sarc-table {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.ax-sarc-card .ax-sarc-table thead th:nth-child(1),
+.ax-sarc-card .ax-sarc-table tbody td:nth-child(1) {
+  width: 20% !important;
+  text-align: left !important;
+  padding-left: 16px !important;
+  padding-right: 8px !important;
+}
+
+.ax-sarc-card .ax-sarc-table thead th:nth-child(2),
+.ax-sarc-card .ax-sarc-table tbody td:nth-child(2) {
+  width: 44% !important;
+  text-align: center !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+.ax-sarc-card .ax-sarc-table thead th:nth-child(3),
+.ax-sarc-card .ax-sarc-table tbody td:nth-child(3) {
+  width: 36% !important;
+  text-align: right !important;
+  padding-left: 8px !important;
+  padding-right: 16px !important;
+  white-space: nowrap !important;
+}
+
+.ax-sarc-table--wide {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.ax-sarc-table--wide thead tr {
+  background: linear-gradient(90deg, #D97706 0%, #F59E0B 55%, #EA580C 100%) !important;
+}
+
+.ax-sarc-table--wide thead th {
+  background: transparent !important;
+}
+
+.ax-sarc-table--wide thead th:nth-child(1),
+.ax-sarc-table--wide tbody td:nth-child(1) {
+  width: 16% !important;
+  text-align: left !important;
+}
+
+.ax-sarc-table--wide thead th:nth-child(2),
+.ax-sarc-table--wide tbody td:nth-child(2),
+.ax-sarc-table--wide thead th:nth-child(3),
+.ax-sarc-table--wide tbody td:nth-child(3) {
+  width: 21% !important;
+  text-align: center !important;
+}
+
+.ax-sarc-table--wide thead th:nth-child(4),
+.ax-sarc-table--wide tbody td:nth-child(4) {
+  width: 24% !important;
+  text-align: center !important;
+}
+
+.ax-sarc-table--wide thead th:nth-child(5),
+.ax-sarc-table--wide tbody td:nth-child(5) {
+  width: 18% !important;
+  text-align: right !important;
+}
+
 @media (max-width: 768px) {
   /* SARC HPD formula chip: keep on a single clean centered flow without flex column splits */
   .ax-sarc-wide__head {
@@ -2792,60 +2862,30 @@ section.section {
     font-weight: 800 !important;
   }
 
-  /* SARC 3-column tables: eliminate oversized middle gap between col 2 and col 3 */
-  .ax-sarc-card .ax-sarc-table {
-    table-layout: fixed !important;
-    width: 100% !important;
-  }
-
-  .ax-sarc-card .ax-sarc-table thead th:nth-child(1),
-  .ax-sarc-card .ax-sarc-table tbody td:nth-child(1) {
-    width: 20% !important;
-    text-align: left !important;
-    padding-left: 16px !important;
-    padding-right: 8px !important;
-  }
-
-  .ax-sarc-card .ax-sarc-table thead th:nth-child(2),
-  .ax-sarc-card .ax-sarc-table tbody td:nth-child(2) {
-    width: 42% !important;
-    text-align: center !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-  }
-
-  .ax-sarc-card .ax-sarc-table thead th:nth-child(3),
-  .ax-sarc-card .ax-sarc-table tbody td:nth-child(3) {
-    width: 38% !important;
-    text-align: right !important;
-    padding-left: 8px !important;
-    padding-right: 16px !important;
-    white-space: nowrap !important;
-  }
-
   /* SARC wide 5-column utilization table: crisp alignment & compact mobile padding */
   .ax-sarc-table--wide thead th {
-    padding: 11px 8px !important;
-    font-size: 9.5px !important;
-    letter-spacing: 0.04em !important;
+    padding: 11px 6px !important;
+    font-size: 9px !important;
+    letter-spacing: 0.03em !important;
   }
 
   .ax-sarc-table--wide tbody td {
-    padding: 10px 8px !important;
+    padding: 10px 6px !important;
     font-size: 12px !important;
   }
 
-  .ax-sarc-table--wide thead th:nth-child(2),
-  .ax-sarc-table--wide thead th:nth-child(3),
-  .ax-sarc-table--wide thead th:nth-child(4),
-  .ax-sarc-table--wide tbody td:nth-child(2),
-  .ax-sarc-table--wide tbody td:nth-child(3),
-  .ax-sarc-table--wide tbody td:nth-child(4) {
-    text-align: center !important;
+  .ax-sarc-table--wide thead th:first-child,
+  .ax-sarc-table--wide tbody td:first-child {
+    padding-left: 12px !important;
+  }
+
+  .ax-sarc-table--wide thead th:last-child,
+  .ax-sarc-table--wide tbody td:last-child {
+    padding-right: 12px !important;
   }
 
   .ax-sarc-table--wide .ax-margin-badge {
-    padding: 3px 8px !important;
+    padding: 3px 7px !important;
     font-size: 11px !important;
   }
 
