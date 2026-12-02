@@ -10,7 +10,7 @@ export default function PcclmPage() {
       <section className="ax-page-hero">
         <div className="wrap">
           <div className="ax-page-hero__single reveal in">
-            <span className="ax-eyebrow">Transparent Diagnostic Pricing · Cost Breakdown</span>
+            <span className="ax-eyebrow">Transparent Pricing · Cost Breakdown</span>
             <h1>
               What is <span className="ax-serif">PCCLM?</span>
             </h1>

@@ -241,15 +241,17 @@ export default function PrintProfilePage() {
 
       <div className="toolbar no-print">
         <span className="toolbar__note">Customer copy — test name &amp; price only</span>
-        <button type="button" onClick={openModal}>
-          🏷 Branding
-        </button>
-        <button type="button" onClick={() => navigate('/')}>
-          ← Back
-        </button>
-        <button type="button" className="primary" onClick={() => window.print()}>
-          🖨 Print / Save PDF
-        </button>
+        <div className="toolbar__actions">
+          <button type="button" onClick={openModal}>
+            🏷 Branding
+          </button>
+          <button type="button" onClick={() => navigate('/')}>
+            ← Back
+          </button>
+          <button type="button" className="primary" onClick={() => window.print()}>
+            🖨 Print / Save PDF
+          </button>
+        </div>
       </div>
 
       {modalOpen && (
