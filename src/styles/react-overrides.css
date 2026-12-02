@@ -2762,15 +2762,16 @@ section.section {
   }
 }
 
-/* SARC tables: balanced columns, no empty bottom gap, & seamless header gradient */
-.ax-sarc-trio {
-  align-items: start !important;
-}
+/* SARC tables: balanced columns, flush equal-height cards, & seamless header gradient */
+@media (min-width: 769px) {
+  .ax-sarc-card .ax-sarc-table-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+  }
 
-.ax-sarc-wide {
-  max-width: 960px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  .ax-sarc-card .ax-sarc-table {
+    height: 100% !important;
+  }
 }
 
 .ax-sarc-card .ax-sarc-table {
