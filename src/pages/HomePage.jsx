@@ -169,14 +169,25 @@ export default function HomePage() {
               <span className="ax-tiers-strip__label">
                 Diagnostic Catalog — Click a category to filter
               </span>
-              <span className="ax-tiers-strip__summary">
-                <strong>{catalogLoading ? '…' : stats.totalProfiles}</strong> profiles ·{' '}
-                <strong>{catalogLoading ? '…' : stats.tests}</strong> tests ·{' '}
-                <strong>{catalogLoading ? '…' : stats.total}</strong> total{' '}
-                <a href="#ratelist" onClick={jumpToCategory('ALL')}>
+              <div className="ax-tiers-strip__summary">
+                <div className="ax-tiers-stats">
+                  <span className="ax-tiers-stat">
+                    <strong>{catalogLoading ? '…' : stats.totalProfiles}</strong>
+                    <small>Profiles</small>
+                  </span>
+                  <span className="ax-tiers-stat">
+                    <strong>{catalogLoading ? '…' : stats.tests}</strong>
+                    <small>Tests</small>
+                  </span>
+                  <span className="ax-tiers-stat ax-tiers-stat--total">
+                    <strong>{catalogLoading ? '…' : stats.total}</strong>
+                    <small>Total</small>
+                  </span>
+                </div>
+                <a className="ax-tiers-catalog-link" href="#ratelist" onClick={jumpToCategory('ALL')}>
                   Show full catalog →
                 </a>
-              </span>
+              </div>
             </div>
 
             <div className="ax-tiers-grid">

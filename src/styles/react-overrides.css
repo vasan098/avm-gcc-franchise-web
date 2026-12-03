@@ -2538,21 +2538,24 @@ section.section {
   }
 
   .avm-m-eyebrow {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    padding: 5px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
     background: rgba(245, 158, 11, 0.16);
     border: 1px solid rgba(251, 191, 36, 0.48);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: #FDE68A;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.35);
+    text-align: center;
   }
 
   .avm-m-eyebrow::before {
@@ -2936,13 +2939,83 @@ section.section {
     font-size: 11px !important;
   }
 
-  /* PCCLM & inner page hero banner eyebrow: compact single-line fit without overflow */
-  .ax-page-hero .ax-eyebrow {
-    font-size: 10px !important;
-    letter-spacing: 0.07em !important;
-    padding: 6px 12px !important;
-    line-height: 1.35 !important;
+  /* Hero & dark banner eyebrows on mobile: full-width centered pill matching the whole page */
+  .ax-hero .ax-eyebrow,
+  .ax-page-hero .ax-eyebrow,
+  .ax-bento-spotlight .ax-eyebrow,
+  .ax-zero-box .ax-eyebrow,
+  .ax-cta-banner .ax-eyebrow {
+    display: flex !important;
+    width: 100% !important;
     max-width: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    font-family: var(--font-body) !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    padding: 7px 12px !important;
+    line-height: 1.35 !important;
+    box-sizing: border-box !important;
+  }
+
+  .ax-hero .ax-eyebrow::before,
+  .ax-page-hero .ax-eyebrow::before,
+  .ax-bento-spotlight .ax-eyebrow::before,
+  .ax-zero-box .ax-eyebrow::before,
+  .ax-cta-banner .ax-eyebrow::before {
+    flex-shrink: 0 !important;
+  }
+
+  /* HomePage Diagnostic Catalog summary: highlighted Profiles/Tests/Total pills + Show full catalog below */
+  .ax-tiers-strip__head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .ax-tiers-strip__summary {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .ax-tiers-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .ax-tiers-stat {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    padding: 9px 8px !important;
+    text-align: center !important;
+  }
+
+  .ax-tiers-stat strong {
+    font-size: 17px !important;
+  }
+
+  .ax-tiers-catalog-link {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding: 10px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(103, 232, 249, 0.14) !important;
+    border: 1px solid rgba(103, 232, 249, 0.4) !important;
+    color: #A5F3FC !important;
+    font-size: 13px !important;
+    text-align: center !important;
   }
 
   /* PCCLM hero formula card: single-line equation & balanced 2-col letter grid */
@@ -3151,10 +3224,14 @@ section.section {
 }
 
 @media (max-width: 400px) {
-  .ax-page-hero .ax-eyebrow {
-    font-size: 9px !important;
-    letter-spacing: 0.04em !important;
-    padding: 5px 10px !important;
+  .ax-hero .ax-eyebrow,
+  .ax-page-hero .ax-eyebrow,
+  .ax-bento-spotlight .ax-eyebrow,
+  .ax-zero-box .ax-eyebrow,
+  .ax-cta-banner .ax-eyebrow {
+    font-size: 9.5px !important;
+    letter-spacing: 0.05em !important;
+    padding: 6px 10px !important;
   }
 
   .ax-pcclm-formula {
@@ -3165,5 +3242,219 @@ section.section {
   .ax-pcclm-pill {
     padding: 4px 6px !important;
     font-size: 9px !important;
+  }
+}
+
+/* ==========================================================================
+   HOME CATALOG SUMMARY PILLS & CLEAN UNIFORM MFC PAGE TYPOGRAPHY
+   ========================================================================== */
+.ax-tiers-strip__summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-body) !important;
+}
+
+.ax-tiers-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ax-tiers-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-variant-numeric: tabular-nums;
+}
+
+.ax-tiers-stat strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: #FBBF24;
+  line-height: 1.1;
+}
+
+.ax-tiers-stat small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ax-tiers-stat--total {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.ax-tiers-stat--total strong {
+  color: #34D399;
+}
+
+.ax-tiers-catalog-link {
+  color: #67E8F9;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ax-tiers-catalog-link:hover {
+  text-decoration: underline;
+}
+
+/* Uniform, clean executive font & matching card layout for MFC Commercial Streams + MFC sections */
+.ax-stream-card {
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: var(--font-body) !important;
+  padding: 24px !important;
+}
+
+.ax-stream-card__meta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+  flex-wrap: nowrap !important;
+}
+
+.ax-stream-card__idx {
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #64748B !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.ax-stream-card__tag {
+  font-family: var(--font-body) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  padding: 5px 12px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  align-self: center !important;
+}
+
+.ax-stream-card h3 {
+  font-family: var(--font-display) !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: #0F172A !important;
+  margin: 0 0 8px !important;
+}
+
+.ax-stream-card__amount {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+  margin: 4px 0 14px !important;
+  font-family: var(--font-display) !important;
+}
+
+.ax-stream-card__amount b {
+  font-family: var(--font-display) !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ax-stream-card__unit {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  white-space: nowrap !important;
+}
+
+.ax-stream-card__cond {
+  display: block !important;
+  width: 100% !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  color: #1E293B !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  margin-bottom: 14px !important;
+}
+
+.ax-stream-card p {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #475569 !important;
+  margin: 0 !important;
+}
+
+/* Clean uniform non-monospace typography across MFC KPI, Role, Calc, Benefit & Milestone cards */
+.ax-kpi-card__val,
+.ax-role-card__tag,
+.ax-calc__val,
+.ax-calc__ticks,
+.mcc-calc-preset-btn,
+.ax-calc__out-row b,
+.ax-benefit-tile__num,
+.ax-guidance-item__num,
+.ax-milestone-step__num {
+  font-family: var(--font-display) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+@media (max-width: 768px) {
+  .ax-stream-card {
+    padding: 20px 16px !important;
+  }
+
+  .ax-stream-card__idx {
+    font-size: 11px !important;
+  }
+
+  .ax-stream-card__tag {
+    font-size: 10px !important;
+    padding: 4px 10px !important;
+  }
+
+  .ax-stream-card h3 {
+    font-size: 17.5px !important;
+  }
+
+  .ax-stream-card__amount b {
+    font-size: 28px !important;
+  }
+
+  .ax-stream-card__unit {
+    font-size: 13px !important;
+  }
+
+  .ax-stream-card__cond {
+    font-size: 12.5px !important;
+    padding: 9px 12px !important;
+  }
+
+  .ax-stream-card p {
+    font-size: 13.5px !important;
   }
 }

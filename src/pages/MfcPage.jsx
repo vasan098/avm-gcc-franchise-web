@@ -143,12 +143,12 @@ export default function MfcPage() {
             <article className="ax-stream-card">
               <div className="ax-stream-card__meta">
                 <span className="ax-stream-card__idx">Stream 01</span>
-                <span className="ax-role-card__tag">Milestone Reward</span>
+                <span className="ax-role-card__tag ax-stream-card__tag">Milestone Reward</span>
               </div>
               <h3>B2B Client Onboarding Incentive</h3>
               <div className="ax-stream-card__amount">
-                {moneyFromInr(2500)}{' '}
-                <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ax-muted)' }}>per B2B Client</span>
+                <b>{moneyFromInr(2500)}</b>
+                <span className="ax-stream-card__unit">per B2B Client</span>
               </div>
               <div className="ax-stream-card__cond">
                 Payable on completion of {moneyFromInr(25000)} realized revenue
@@ -162,13 +162,18 @@ export default function MfcPage() {
             <article className="ax-stream-card ax-stream-card--jade">
               <div className="ax-stream-card__meta">
                 <span className="ax-stream-card__idx">Stream 02</span>
-                <span className="ax-role-card__tag ax-role-card__tag--jade">Recurring Monthly Income</span>
+                <span className="ax-role-card__tag ax-role-card__tag--jade ax-stream-card__tag">
+                  Recurring Monthly
+                </span>
               </div>
               <h3>Monthly Revenue Incentive</h3>
               <div className="ax-stream-card__amount">
-                10% <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ax-muted)' }}>of B2B Client revenue</span>
+                <b>10%</b>
+                <span className="ax-stream-card__unit">of B2B Client revenue</span>
               </div>
-              <div className="ax-stream-card__cond">Maximum {moneyFromInr(6000)} per B2B Client per month recurring</div>
+              <div className="ax-stream-card__cond">
+                Maximum {moneyFromInr(6000)} per B2B Client per month recurring
+              </div>
               <p>
                 Earn 10% of the monthly testing revenue from each B2B Client — up to {moneyFromInr(6000)} per client
                 every month on an ongoing recurring basis.
